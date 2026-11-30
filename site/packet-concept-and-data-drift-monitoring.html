@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Static Offline Accuracy Decays Under Shifting Live Traffic — CMU MLiP (AI Engineering)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">CMU MLiP (AI Engineering)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:mlip-drift-monitoring · sample_support</div>
+      <h1>Why Static Offline Accuracy Decays Under Shifting Live Traffic</h1>
+      <p class="sd-lead">Why does a model that worked reliably in January often fail quietly by July even when nobody touched the code?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> world, past, shift, watch, stale</p>
+        <p>Every model learns from a snapshot of the past world. When seasons, customers, or attackers shift, live inputs move into territory the model rarely saw before. Without a continuous watch on fresh inputs and real outcomes, stale models degrade silently while dashboards look green.</p>
+        <p><strong>What flips the answer:</strong> In a stable physical factory where parts and lighting never change, a model stays accurate far longer without retraining.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Production monitoring tracks both input distribution shifts and delayed ground-truth telemetry (plus shadow/canary rollouts) instead of relying on pre-launch test accuracy.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Catching input shifts or rising proxy-vs-outcome gaps early triggers retraining or fallback rules before degraded predictions compound into business loss.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (sample_support)</div><p>Every offline test set is a frozen snapshot of the past; as user behavior, prices, or adversaries evolve, past sample support stops covering live reality.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Navigating a river with last summer&#x27;s depth chart after a spring flood moved every sandbar.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If input distributions stay stationary and the relationship between inputs and outcomes never changes, a one-time offline test set remains valid indefinitely.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> Using a five-year-old traffic timetable after a new bridge opens and reroutes half the city&#x27;s commuters.</p>
+        <p><strong>What the analogy does not preserve:</strong> Bridge openings are obvious public events, whereas concept drift in online traffic often happens gradually across dozens of subtle subpopulations.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> A spam filter trained on 2024 emails sees accuracy fall from 97% to 71% over six months with no software changes. Why did offline validation fail to warn the team?</p>
+        <p><strong>Same mechanism:</strong> Adversarial spammers shift input patterns away from the frozen training distribution; live telemetry and sliced drift monitoring are required.</p>
+        <p><strong>Strong answer:</strong> Identifies distribution/concept drift away from historical sample support and sets up live input-shift monitors plus delayed ground-truth feedback sampling.</p>
+        <p><strong>Partial answer:</strong> Suggests retraining on a schedule without specifying drift telemetry or outcome monitoring.</p>
+        <p><strong>Misconception:</strong> Thinks high offline accuracy guarantees permanent production reliability.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Data drift vs concept drift</strong></td><td>Change in incoming input frequencies versus change in the true input-to-outcome rule itself.</td></tr><tr><td><strong>Telemetry &amp; canary monitoring</strong></td><td>Tracking live input distributions and real outcomes on a small traffic slice before full rollout.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/cmu-mlip-s2026-home.html</code> (SHA-256: <code>4d777127ebe99a69...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers production drift monitoring from CMU MLiP Spring 2026; input drift alerts can also fire on harmless shifts that do not hurt accuracy.</p>
+        <ul><li><code>raw-material/sources/cmu-mlip-s2026-home.html: Monitoring, operations, and model maintenance in production</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>CMU MLiP / AI Engineering (Spring 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

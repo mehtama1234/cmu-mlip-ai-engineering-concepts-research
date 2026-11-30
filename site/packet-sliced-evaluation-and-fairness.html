@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Overall Average Accuracy Hides Catastrophic Failures on Critical Subgroups — CMU MLiP (AI Engineering)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">CMU MLiP (AI Engineering)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:mlip-sliced-evaluation · sample_support</div>
+      <h1>Why Overall Average Accuracy Hides Catastrophic Failures on Critical Subgroups</h1>
+      <p class="sd-lead">How can a system score 96% overall accuracy while failing almost half the time for an entire group of users?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> group, average, hide, slice, rare</p>
+        <p>An overall average is dominated by the largest, easiest group of cases. If a rare or high-stakes group makes up only five percent of traffic, total failure on that group barely dents the headline average. Checking each important slice separately reveals what the global average hides.</p>
+        <p><strong>What flips the answer:</strong> If a slice has only three test examples, its sliced score is noisy until you collect targeted test coverage for that slice.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Sliced evaluation breaks accuracy, latency, and error rates down across meaningful subpopulations, edge cases, and rare high-cost slices instead of reporting one global average.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>A 95% global score can mask 40% error on a 5% minority or high-stakes subgroup; slicing surfaces targeted failure pockets before release.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (sample_support)</div><p>Averages are dominated by the most common easy cases, hiding both fairness harms and costly tail outages.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>A bridge inspector reporting that 98% of the bridge&#x27;s bolts are intact while ignoring that all 2% of broken bolts are on the single main suspension cable.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If error rates are identical across every demographic, device, and edge-case slice, the global average matches every slice.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> A hospital boasting a 99% overall billing accuracy while silently overcharging 60% of pediatric emergency visits.</p>
+        <p><strong>What the analogy does not preserve:</strong> Pediatric visits are a clearly labeled department, whereas critical failure slices in AI products often require active error analysis to discover.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> A voice assistant has 96% word accuracy overall, but 35% of accented speakers abandon the app in week one. Why did the pre-launch global eval miss this?</p>
+        <p><strong>Same mechanism:</strong> Majority-group volume masked poor minority-slice accuracy in the global average.</p>
+        <p><strong>Strong answer:</strong> Explains majority-weighted averaging hiding minority-slice failures and establishes stratified sliced test suites with minimum per-slice quality gates.</p>
+        <p><strong>Partial answer:</strong> Says the test set needed more accented audio without naming sliced reporting and per-slice release gates.</p>
+        <p><strong>Misconception:</strong> Assumes optimizing global average loss automatically improves every subgroup.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Sliced evaluation</strong></td><td>Measuring model quality separately on critical subpopulations and edge cases rather than one aggregate average.</td></tr><tr><td><strong>Stratified test suite</strong></td><td>A test set deliberately populated with enough examples per rare slice to measure error reliably.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/cmu-mlip-s2026-home.html</code> (SHA-256: <code>4d777127ebe99a69...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers sliced assurance from CMU MLiP Spring 2026; defining relevant slices requires domain expertise.</p>
+        <ul><li><code>raw-material/sources/cmu-mlip-s2026-home.html: Testing, fairness, and responsible AI assurance</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>CMU MLiP / AI Engineering (Spring 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

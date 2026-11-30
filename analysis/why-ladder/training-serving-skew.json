@@ -1,0 +1,60 @@
+{
+  "id": "course_concept:mlip-training-serving-skew",
+  "title": "Why Separate Code Paths for Training and Serving Silently Corrupt Live Predictions",
+  "kind": "course_lecture",
+  "provenance": {
+    "source": "raw-material/sources/cmu-mlip-s2026-home.html",
+    "inspection_scope": "selected_sections_read",
+    "sha256": "4d777127ebe99a696d09eeb3f997eb818d7aa5d35cda7b9a7d15b56ec94b931d"
+  },
+  "why_ladder": {
+    "what_changed": "Feature stores and shared transformation libraries execute the exact same preprocessing code and point-in-time joins in both offline training and online serving.",
+    "why_it_helps": "Eliminating duplicate preprocessing implementations prevents subtle discrepancies (null defaults, timezone rounding, unit conversions) from feeding the live model inputs it never saw in training.",
+    "why_that_matters": "A model has no way to raise a syntax error when an input feature silently shifts units; it simply outputs confident garbage.",
+    "fundamental_limit": "information",
+    "simple_picture": "Training a pilot in a simulator whose altimeter reads feet while the real cockpit altimeter reads meters: the controls look identical, yet every decision is off by 3x.",
+    "disproof_test": "Log raw serving inputs and replay them through the offline training pipeline: any mismatch between logged online features and replayed offline features exposes active skew."
+  },
+  "mml": {
+    "question_and_purpose": "Why can a model that aced every offline test suddenly make terrible guesses in production even when the world has not changed?",
+    "everyday_words": [
+      "path",
+      "clean",
+      "live",
+      "match",
+      "silent"
+    ],
+    "layer_1_plain_answer": "Teams often clean training data with one script and clean live traffic with a second fast script. Tiny differences—like how missing blanks or time zones are filled—shift the live numbers out of alignment. Because the model never throws a crash error, silent failure spreads until both paths share one exact match.",
+    "answer_changing_condition": "If both training and live serving run the exact same versioned code and verify logged inputs against offline replays, this silent mismatch vanishes.",
+    "familiar_situation": "Measuring cake ingredients with metric spoons during practice and US cups on wedding day without noticing the recipe labels changed.",
+    "what_analogy_does_not_preserve": "Baking skew shows up immediately in one cake, whereas live software pipelines can serve millions of subtly degraded predictions before anyone notices.",
+    "transfer": {
+      "unfamiliar_puzzle": "A fraud model trained on Python-normalized timestamps (UTC) is deployed in a Java service that sends local server time. Accuracy drops 18% overnight with zero server exceptions. What happened?",
+      "same_mechanism_note": "Separate offline and online preprocessing paths introduced silent feature skew."
+    },
+    "rubric": {
+      "strong": "Identifies training-serving skew from duplicated preprocessing and fixes it with a single shared transform artifact plus logged-feature parity tests.",
+      "partial": "Spots the timezone bug without proposing shared transforms or parity replay monitoring.",
+      "misconception": "Assumes zero HTTP 500 errors means the ML pipeline is healthy."
+    },
+    "precise_terms": [
+      {
+        "term": "Training-serving skew",
+        "plain_meaning": "Mismatch between how features are computed during offline training versus live online inference."
+      },
+      {
+        "term": "Feature parity test",
+        "plain_meaning": "Automated check confirming online logged features equal offline replayed features for the same raw event."
+      }
+    ],
+    "evidence": {
+      "source_spans": [
+        "raw-material/sources/cmu-mlip-s2026-home.html: Production ML pipelines, data quality, and deployment"
+      ],
+      "evidence_boundaries": "Covers pipeline skew from CMU MLiP Spring 2026; real-world distribution drift still occurs even with zero code skew.",
+      "verification_script": "experiments/run_all.py"
+    }
+  },
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}

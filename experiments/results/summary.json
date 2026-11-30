@@ -1,0 +1,67 @@
+{
+  "experiments": [
+    {
+      "id": "training_serving_skew",
+      "title": "Experiment 1: Silent Unit Skew Cuts Live Accuracy in Half With Zero Crashes",
+      "limit": "information",
+      "finding": "With shared preprocessing, accuracy is 100.0%. A silent unit mismatch (percent vs fraction) drops accuracy to 51.5% while throwing zero runtime errors.",
+      "chart_title": "Live Prediction Accuracy (%) With vs Without Feature Parity",
+      "bars": [
+        {
+          "label": "Shared transform (parity)",
+          "value": 100.0,
+          "display": "100.0%",
+          "highlight": true
+        },
+        {
+          "label": "Silent unit skew (no crash)",
+          "value": 51.5,
+          "display": "51.5%",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "id": "sliced_vs_global",
+      "title": "Experiment 2: 95.5% Global Accuracy Masks 30% Minority-Slice Failure",
+      "limit": "sample_support",
+      "finding": "Headline accuracy looks strong at 95.5%, while sliced evaluation immediately exposes 30.0% accuracy on the 5% critical subgroup.",
+      "chart_title": "Reported Accuracy (%): Global Average vs Critical Subgroup Slice",
+      "bars": [
+        {
+          "label": "Global average (misleading)",
+          "value": 95.5,
+          "display": "95.5%",
+          "highlight": false
+        },
+        {
+          "label": "Critical 5% slice",
+          "value": 30.0,
+          "display": "30.0% (exposed!)",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "id": "feedback_loop_blindspot",
+      "title": "Experiment 3: 5% Exploration Breaks Total Blindness in Closed Feedback Loops",
+      "limit": "feedback_or_delay",
+      "finding": "With 0% exploration, the system observes 0 outcomes for blocked group B and stays permanently blind; 5% bounded exploration yields 50 ground-truth samples to correct the error.",
+      "chart_title": "Ground-Truth Outcomes Observed for Initially Blocked Group (out of 1,000)",
+      "bars": [
+        {
+          "label": "Greedy closed loop (0% explore)",
+          "value": 1,
+          "display": "0 observed (blind)",
+          "highlight": false
+        },
+        {
+          "label": "Bounded 5% exploration",
+          "value": 50,
+          "display": "50 observed",
+          "highlight": true
+        }
+      ]
+    }
+  ]
+}

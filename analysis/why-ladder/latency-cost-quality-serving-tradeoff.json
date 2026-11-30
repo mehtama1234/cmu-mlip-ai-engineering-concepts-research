@@ -1,0 +1,60 @@
+{
+  "id": "course_concept:mlip-serving-tradeoffs",
+  "title": "Why Production AI Engineering Optimizes Cost and Tail Latency Alongside Accuracy",
+  "kind": "course_lecture",
+  "provenance": {
+    "source": "raw-material/sources/cmu-mlip-s2026-home.html",
+    "inspection_scope": "selected_sections_read",
+    "sha256": "4d777127ebe99a696d09eeb3f997eb818d7aa5d35cda7b9a7d15b56ec94b931d"
+  },
+  "why_ladder": {
+    "what_changed": "Production deployment benchmarks p99 latency, dollars per thousand requests, and model quality jointly—using caching, routing, and distillation to meet service budgets.",
+    "why_it_helps": "A model that is 1% more accurate offline but 10x slower or 20x costlier breaks user interaction loops and unit economics in live traffic.",
+    "why_that_matters": "Real products operate under strict human waiting budgets and unit-cost ceilings; exceeding them turns an accurate model into an unusable product.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "A gourmet chef who takes four hours to make a slightly tastier burger losing every hungry lunch customer to a clean kitchen that serves a great burger in five minutes.",
+    "disproof_test": "In an offline overnight batch job with zero interactive wait limit and tiny volume, trading 10x latency for +1% accuracy can be completely rational."
+  },
+  "mml": {
+    "question_and_purpose": "Why do production teams frequently ship a smaller, slightly less accurate model instead of the leaderboard winner?",
+    "everyday_words": [
+      "wait",
+      "bill",
+      "fast",
+      "good",
+      "budget"
+    ],
+    "layer_1_plain_answer": "In a live product, every user click has a strict wait limit and every call adds to the monthly bill. A giant leaderboard model that is one point better on a quiz can blow the wait budget and make the product lose money. Routing easy queries to a fast, good model and saving the heavy model for hard cases hits all three targets.",
+    "answer_changing_condition": "For an offline overnight report where nobody is waiting and volume is tiny, spending extra compute for the top model makes sense.",
+    "familiar_situation": "Using urgent courier delivery only for critical contracts while sending regular mail for routine flyers.",
+    "what_analogy_does_not_preserve": "Mail routing uses known document importance up front, whereas AI model routing must predict query difficulty cheaply before running the big model.",
+    "transfer": {
+      "unfamiliar_puzzle": "An e-commerce search autocomplete upgrades from a 20 ms model to a 900 ms LLM that improves offline relevance by 2%, and conversion drops 12%. Why?",
+      "same_mechanism_note": "Exceeding the interactive human wait budget destroys user utility faster than a small relevance bump adds value."
+    },
+    "rubric": {
+      "strong": "Identifies the interactive latency budget violation and proposes caching, distilled fast models, or tiered routing evaluated on end-to-end product outcomes.",
+      "partial": "Notes 900 ms is too slow without proposing multi-objective serving tradeoffs or tiered routing.",
+      "misconception": "Assumes maximizing offline accuracy always maximizes real-world product value."
+    },
+    "precise_terms": [
+      {
+        "term": "Tail latency (p99)",
+        "plain_meaning": "The wait time experienced by the slowest 1% of live requests, which dominates user-perceived sluggishness."
+      },
+      {
+        "term": "Cascaded model routing",
+        "plain_meaning": "Handling easy requests with a cheap fast model and escalating only hard requests to a heavy model."
+      }
+    ],
+    "evidence": {
+      "source_spans": [
+        "raw-material/sources/cmu-mlip-s2026-home.html: Serving under load, latency, cost, and production tradeoffs"
+      ],
+      "evidence_boundaries": "Covers production serving economics from CMU MLiP Spring 2026.",
+      "verification_script": "none"
+    }
+  },
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}

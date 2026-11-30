@@ -1,0 +1,10 @@
+{
+  "title": "CMU MLiP / AI Engineering (Spring 2026)",
+  "short_title": "CMU MLiP (AI Engineering)",
+  "institution": "Carnegie Mellon University",
+  "term": "Spring 2026",
+  "official_url": "https://mlip-cmu.github.io/s2026/",
+  "hero_question": "Why do models with 95% offline benchmark scores break silently two weeks after production launch?",
+  "hero_answer": "Production is a moving closed loop: data schemas drift, training/serving pipelines skew, feedback loops poison future labels, and software safety requires isolating non-deterministic components.",
+  "source_count": 1
+}

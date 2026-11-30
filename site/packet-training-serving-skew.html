@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Separate Code Paths for Training and Serving Silently Corrupt Live Predictions — CMU MLiP (AI Engineering)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">CMU MLiP (AI Engineering)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:mlip-training-serving-skew · information</div>
+      <h1>Why Separate Code Paths for Training and Serving Silently Corrupt Live Predictions</h1>
+      <p class="sd-lead">Why can a model that aced every offline test suddenly make terrible guesses in production even when the world has not changed?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> path, clean, live, match, silent</p>
+        <p>Teams often clean training data with one script and clean live traffic with a second fast script. Tiny differences—like how missing blanks or time zones are filled—shift the live numbers out of alignment. Because the model never throws a crash error, silent failure spreads until both paths share one exact match.</p>
+        <p><strong>What flips the answer:</strong> If both training and live serving run the exact same versioned code and verify logged inputs against offline replays, this silent mismatch vanishes.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Feature stores and shared transformation libraries execute the exact same preprocessing code and point-in-time joins in both offline training and online serving.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Eliminating duplicate preprocessing implementations prevents subtle discrepancies (null defaults, timezone rounding, unit conversions) from feeding the live model inputs it never saw in training.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (information)</div><p>A model has no way to raise a syntax error when an input feature silently shifts units; it simply outputs confident garbage.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Training a pilot in a simulator whose altimeter reads feet while the real cockpit altimeter reads meters: the controls look identical, yet every decision is off by 3x.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>Log raw serving inputs and replay them through the offline training pipeline: any mismatch between logged online features and replayed offline features exposes active skew.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> Measuring cake ingredients with metric spoons during practice and US cups on wedding day without noticing the recipe labels changed.</p>
+        <p><strong>What the analogy does not preserve:</strong> Baking skew shows up immediately in one cake, whereas live software pipelines can serve millions of subtly degraded predictions before anyone notices.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> A fraud model trained on Python-normalized timestamps (UTC) is deployed in a Java service that sends local server time. Accuracy drops 18% overnight with zero server exceptions. What happened?</p>
+        <p><strong>Same mechanism:</strong> Separate offline and online preprocessing paths introduced silent feature skew.</p>
+        <p><strong>Strong answer:</strong> Identifies training-serving skew from duplicated preprocessing and fixes it with a single shared transform artifact plus logged-feature parity tests.</p>
+        <p><strong>Partial answer:</strong> Spots the timezone bug without proposing shared transforms or parity replay monitoring.</p>
+        <p><strong>Misconception:</strong> Assumes zero HTTP 500 errors means the ML pipeline is healthy.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Training-serving skew</strong></td><td>Mismatch between how features are computed during offline training versus live online inference.</td></tr><tr><td><strong>Feature parity test</strong></td><td>Automated check confirming online logged features equal offline replayed features for the same raw event.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/cmu-mlip-s2026-home.html</code> (SHA-256: <code>4d777127ebe99a69...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers pipeline skew from CMU MLiP Spring 2026; real-world distribution drift still occurs even with zero code skew.</p>
+        <ul><li><code>raw-material/sources/cmu-mlip-s2026-home.html: Production ML pipelines, data quality, and deployment</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>CMU MLiP / AI Engineering (Spring 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

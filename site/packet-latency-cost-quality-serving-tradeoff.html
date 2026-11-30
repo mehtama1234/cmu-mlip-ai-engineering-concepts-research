@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Production AI Engineering Optimizes Cost and Tail Latency Alongside Accuracy — CMU MLiP (AI Engineering)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">CMU MLiP (AI Engineering)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:mlip-serving-tradeoffs · waiting_or_movement</div>
+      <h1>Why Production AI Engineering Optimizes Cost and Tail Latency Alongside Accuracy</h1>
+      <p class="sd-lead">Why do production teams frequently ship a smaller, slightly less accurate model instead of the leaderboard winner?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> wait, bill, fast, good, budget</p>
+        <p>In a live product, every user click has a strict wait limit and every call adds to the monthly bill. A giant leaderboard model that is one point better on a quiz can blow the wait budget and make the product lose money. Routing easy queries to a fast, good model and saving the heavy model for hard cases hits all three targets.</p>
+        <p><strong>What flips the answer:</strong> For an offline overnight report where nobody is waiting and volume is tiny, spending extra compute for the top model makes sense.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Production deployment benchmarks p99 latency, dollars per thousand requests, and model quality jointly—using caching, routing, and distillation to meet service budgets.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>A model that is 1% more accurate offline but 10x slower or 20x costlier breaks user interaction loops and unit economics in live traffic.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (waiting_or_movement)</div><p>Real products operate under strict human waiting budgets and unit-cost ceilings; exceeding them turns an accurate model into an unusable product.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>A gourmet chef who takes four hours to make a slightly tastier burger losing every hungry lunch customer to a clean kitchen that serves a great burger in five minutes.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>In an offline overnight batch job with zero interactive wait limit and tiny volume, trading 10x latency for +1% accuracy can be completely rational.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> Using urgent courier delivery only for critical contracts while sending regular mail for routine flyers.</p>
+        <p><strong>What the analogy does not preserve:</strong> Mail routing uses known document importance up front, whereas AI model routing must predict query difficulty cheaply before running the big model.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> An e-commerce search autocomplete upgrades from a 20 ms model to a 900 ms LLM that improves offline relevance by 2%, and conversion drops 12%. Why?</p>
+        <p><strong>Same mechanism:</strong> Exceeding the interactive human wait budget destroys user utility faster than a small relevance bump adds value.</p>
+        <p><strong>Strong answer:</strong> Identifies the interactive latency budget violation and proposes caching, distilled fast models, or tiered routing evaluated on end-to-end product outcomes.</p>
+        <p><strong>Partial answer:</strong> Notes 900 ms is too slow without proposing multi-objective serving tradeoffs or tiered routing.</p>
+        <p><strong>Misconception:</strong> Assumes maximizing offline accuracy always maximizes real-world product value.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Tail latency (p99)</strong></td><td>The wait time experienced by the slowest 1% of live requests, which dominates user-perceived sluggishness.</td></tr><tr><td><strong>Cascaded model routing</strong></td><td>Handling easy requests with a cheap fast model and escalating only hard requests to a heavy model.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/cmu-mlip-s2026-home.html</code> (SHA-256: <code>4d777127ebe99a69...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers production serving economics from CMU MLiP Spring 2026.</p>
+        <ul><li><code>raw-material/sources/cmu-mlip-s2026-home.html: Serving under load, latency, cost, and production tradeoffs</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>CMU MLiP / AI Engineering (Spring 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

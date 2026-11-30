@@ -1,0 +1,60 @@
+{
+  "id": "course_concept:mlip-system-safety-architecture",
+  "title": "Why Reliable AI Products Wrap Probabilistic Models Inside Deterministic Guardrails",
+  "kind": "course_lecture",
+  "provenance": {
+    "source": "raw-material/sources/cmu-mlip-s2026-home.html",
+    "inspection_scope": "selected_sections_read",
+    "sha256": "4d777127ebe99a696d09eeb3f997eb818d7aa5d35cda7b9a7d15b56ec94b931d"
+  },
+  "why_ladder": {
+    "what_changed": "System-level AI engineering designs non-deterministic models as untrusted subcomponents wrapped by deterministic validators, fallback paths, circuit breakers, and undoable actions.",
+    "why_it_helps": "Even a 99% accurate model fails 10,000 times per million requests; deterministic wrappers bound the blast radius of every inevitable mistake.",
+    "why_that_matters": "Improving a model from 98% to 99% never reaches 100% reliability, so product safety must come from system architecture rather than model perfection.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "Putting an automatic over-temperature shutoff switch on a smart oven so even if the software glitches, the house never burns down.",
+    "disproof_test": "Injecting a deliberately wrong model output into a well-architected system should trigger a safe fallback or human review rather than corrupting the database."
+  },
+  "mml": {
+    "question_and_purpose": "How can you ship a safe, dependable product built around an AI model that will always make occasional mistakes?",
+    "everyday_words": [
+      "mistake",
+      "wrap",
+      "rule",
+      "safe",
+      "limit"
+    ],
+    "layer_1_plain_answer": "No matter how smart a model gets, it will still make an occasional mistake across millions of requests. Instead of waiting for perfection, wrap the model inside strict software rules that check outputs, limit damage, and fall back to a safe default when unsure. System design turns an imperfect part into a dependable whole.",
+    "answer_changing_condition": "If a product exposes irreversible, high-stakes actions with zero rule checks or fallback path, even a tiny error rate causes severe harm.",
+    "familiar_situation": "Aviation checklists and mechanical stall warnings that keep flights safe even when an instrument or pilot slips.",
+    "what_analogy_does_not_preserve": "Mechanical stall switches rely on simple physics, whereas validating open-ended text or agent actions requires careful domain-specific invariants.",
+    "transfer": {
+      "unfamiliar_puzzle": "An LLM SQL assistant writes correct queries 97% of the time, but 3% of the time writes a destructive DELETE or slow full-table scan. How should the product architecture make it safe to ship today?",
+      "same_mechanism_note": "Deterministic database permissions (read-only role), query cost caps, and AST checks bound the blast radius of model errors."
+    },
+    "rubric": {
+      "strong": "Wraps the LLM in a read-only DB role, deterministic SQL parser/whitelist, row/timeout caps, and safe error fallback rather than trusting prompt wording.",
+      "partial": "Suggests prompting the model not to run DELETE without adding deterministic enforcement.",
+      "misconception": "Believes raising model accuracy from 97% to 99.5% removes the need for system guardrails."
+    },
+    "precise_terms": [
+      {
+        "term": "Deterministic guardrail",
+        "plain_meaning": "A hard code-enforced check or permission limit that cannot be bypassed by probabilistic model errors."
+      },
+      {
+        "term": "Graceful degradation / fallback",
+        "plain_meaning": "A safe default path invoked automatically when model confidence or output checks fail."
+      }
+    ],
+    "evidence": {
+      "source_spans": [
+        "raw-material/sources/cmu-mlip-s2026-home.html: Architecture, safety, and assurance for ML/LLM systems"
+      ],
+      "evidence_boundaries": "Covers system-level assurance from CMU MLiP Spring 2026.",
+      "verification_script": "none"
+    }
+  },
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}
