@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evidence Ledger — CMU MLiP (AI Engineering)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="earlier-index.html">CMU MLiP (AI Engineering)</a></div>
+    <div>
+      <a href="earlier-index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="earlier-sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">Provenance &amp; Audit Ledger</div>
+      <h1>Pinned Sources &amp; Review Gate</h1>
+      <p class="sd-lead">Official course URL: <a style="color:#f7c7a9" href="https://mlip-cmu.github.io/s2026/">https://mlip-cmu.github.io/s2026/</a></p>
+    </div>
+  </header>
+  <main class="sd-wrap"><section class="sd-section">
+    <table class="sd-table">
+      <thead><tr><th>Packet ID</th><th>Pinned Local Source</th><th>SHA-256</th><th>Review Status</th></tr></thead>
+      <tbody><tr><td>course_concept:mlip-drift-monitoring</td><td><code>raw-material/sources/cmu-mlip-s2026-home.html</code></td><td><code>4d777127ebe99a69...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:mlip-feedback-loops</td><td><code>raw-material/sources/cmu-mlip-s2026-home.html</code></td><td><code>4d777127ebe99a69...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:mlip-serving-tradeoffs</td><td><code>raw-material/sources/cmu-mlip-s2026-home.html</code></td><td><code>4d777127ebe99a69...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:mlip-sliced-evaluation</td><td><code>raw-material/sources/cmu-mlip-s2026-home.html</code></td><td><code>4d777127ebe99a69...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:mlip-system-safety-architecture</td><td><code>raw-material/sources/cmu-mlip-s2026-home.html</code></td><td><code>4d777127ebe99a69...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:mlip-training-serving-skew</td><td><code>raw-material/sources/cmu-mlip-s2026-home.html</code></td><td><code>4d777127ebe99a69...</code></td><td>draft_awaiting_meaning_review</td></tr></tbody>
+    </table>
+  </section></main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>CMU MLiP / AI Engineering (Spring 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

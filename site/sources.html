@@ -1,54 +1,53 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="auto">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Evidence Ledger — CMU MLiP (AI Engineering)</title>
-  <link rel="stylesheet" href="kit/tokens.css">
-  <link rel="stylesheet" href="reader.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sources · CMU MLiP / AI Engineering (Spring 2026)</title>
+<link rel="stylesheet" href="sd-kit/site.css">
+<noscript><style>.sd-cu__btn { display: none; }</style></noscript>
 </head>
-<body>
-  <nav class="sd-nav">
-    <div class="sd-brand"><a href="index.html">CMU MLiP (AI Engineering)</a></div>
-    <div>
-      <a href="index.html">Start</a>
-      <a href="experiments.html">Zero-GPU Lab</a>
-      <a href="sources.html">Evidence Ledger</a>
-      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
-    </div>
-  </nav>
-  
-  <header class="sd-hero">
-    <div class="sd-wrap">
-      <div class="sd-kicker">Provenance &amp; Audit Ledger</div>
-      <h1>Pinned Sources &amp; Review Gate</h1>
-      <p class="sd-lead">Official course URL: <a style="color:#f7c7a9" href="https://mlip-cmu.github.io/s2026/">https://mlip-cmu.github.io/s2026/</a></p>
-    </div>
-  </header>
-  <main class="sd-wrap"><section class="sd-section">
-    <table class="sd-table">
-      <thead><tr><th>Packet ID</th><th>Pinned Local Source</th><th>SHA-256</th><th>Review Status</th></tr></thead>
-      <tbody><tr><td>course_concept:mlip-drift-monitoring</td><td><code>raw-material/sources/cmu-mlip-s2026-home.html</code></td><td><code>4d777127ebe99a69...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:mlip-feedback-loops</td><td><code>raw-material/sources/cmu-mlip-s2026-home.html</code></td><td><code>4d777127ebe99a69...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:mlip-serving-tradeoffs</td><td><code>raw-material/sources/cmu-mlip-s2026-home.html</code></td><td><code>4d777127ebe99a69...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:mlip-sliced-evaluation</td><td><code>raw-material/sources/cmu-mlip-s2026-home.html</code></td><td><code>4d777127ebe99a69...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:mlip-system-safety-architecture</td><td><code>raw-material/sources/cmu-mlip-s2026-home.html</code></td><td><code>4d777127ebe99a69...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:mlip-training-serving-skew</td><td><code>raw-material/sources/cmu-mlip-s2026-home.html</code></td><td><code>4d777127ebe99a69...</code></td><td>draft_awaiting_meaning_review</td></tr></tbody>
-    </table>
-  </section></main>
-
-  <footer class="sd-footer">
-    <div class="sd-wrap">
-      <strong>CMU MLiP / AI Engineering (Spring 2026)</strong> · Source-pinned first-principles research lab.
-      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
-    </div>
-  </footer>
-  <script>
-    (function () {
-      var btn = document.getElementById("themeToggle");
-      var saved = localStorage.getItem("sd-theme");
-      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
-      btn.addEventListener("click", function () {
-        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", cur);
-        localStorage.setItem("sd-theme", cur);
-      });
-    })();
-  </script>
+<body class="sx-page">
+<main class="sx-wrap"><p class="sx-kicker">CMU MLiP / AI Engineering (Spring 2026)</p><h1 class="sx-h1">Sources</h1><p class="sx-lede">Source: the course’s public schedule page for Spring 2026, six short concept notes written from its topics, and a small seeded re-run of three of the ideas.</p><section aria-label="Notes"><ul class="sx-notes"><li>The material is the course's schedule page and short concept notes, not the lectures themselves; each note is a draft awaiting review.</li><li>The six units are our grouping, one per concept note; the course does not name them. The lectures listed under each are our matching by topic.</li><li>The course does not number its lectures; lecture numbers count the schedule's lecture rows in order.</li><li>The re-run is our own small seeded lab: its numbers are never the course's. Numbers in the notes' puzzles are examples, not measurements.</li><li>Everyday pictures are analogies: each keeps the mechanism and drops detail.</li></ul></section><section aria-label="Reference"><div class="sx-table-wrap"><table class="sx-table"><caption>Reference</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>Course term</td><td>2026</td><td></td><td>raw-material/sources/cmu-mlip-s2026-home.html</td><td>Spring 2026</td></tr>
+</tbody></table></div></section><section aria-label="Training and serving must see the same numbers"><h2 class="sx-h2">Unit 1 · Training and serving must see the same numbers</h2><div class="sx-table-wrap"><table class="sx-table"><caption>Training and serving must see the same numbers</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>Two code paths, one silent mismatch: Accuracy drop in the timestamp puzzle</td><td>18 %</td><td>From a concept note</td><td>analysis/why-ladder/training-serving-skew.json</td><td>Accuracy drops 18% overnight</td></tr>
+<tr><td>Two code paths, one silent mismatch: Accuracy with shared preprocessing</td><td>100 %</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>accuracy is 100.0%</td></tr>
+<tr><td>Two code paths, one silent mismatch: Accuracy with a silent unit mismatch</td><td>51.5 %</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>drops accuracy to 51.5%</td></tr>
+<tr><td>Two code paths, one silent mismatch: Test inputs in the unit re-run</td><td>1,000 inputs</td><td>Re-run of the lecture's idea</td><td>experiments/run_all.py</td><td>for _ in range(1000)</td></tr>
+</tbody></table></div></section>
+<section aria-label="The world moves after launch"><h2 class="sx-h2">Unit 2 · The world moves after launch</h2><div class="sx-table-wrap"><table class="sx-table"><caption>The world moves after launch</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>A frozen snapshot meets a moving world: Spam filter accuracy at launch</td><td>97 %</td><td>From a concept note</td><td>analysis/why-ladder/concept-and-data-drift-monitoring.json</td><td>accuracy fall from 97% to 71%</td></tr>
+<tr><td>A frozen snapshot meets a moving world: Spam filter accuracy after six months</td><td>71 %</td><td>From a concept note</td><td>analysis/why-ladder/concept-and-data-drift-monitoring.json</td><td>accuracy fall from 97% to 71%</td></tr>
+</tbody></table></div></section>
+<section aria-label="A system that learns from its own choices"><h2 class="sx-h2">Unit 3 · A system that learns from its own choices</h2><div class="sx-table-wrap"><table class="sx-table"><caption>A system that learns from its own choices</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>A small random slice keeps the loop open: Exploration share in the re-run</td><td>5 %</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>5% bounded exploration yields 50</td></tr>
+<tr><td>A small random slice keeps the loop open: Outcomes seen with no exploration</td><td>0 outcomes</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>observes 0 outcomes for blocked group B</td></tr>
+<tr><td>A small random slice keeps the loop open: Outcomes seen with bounded exploration</td><td>50 outcomes</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>5% bounded exploration yields 50 ground-truth samples</td></tr>
+<tr><td>A small random slice keeps the loop open: Blocked applicants in the re-run</td><td>1,000 applicants</td><td>Re-run of the lecture's idea</td><td>experiments/run_all.py</td><td>n_b = 1000</td></tr>
+<tr><td>A small random slice keeps the loop open: Exploration slice named in the note</td><td>2 %</td><td>From a concept note</td><td>analysis/why-ladder/feedback-loops-and-selection-bias.json</td><td>reserve a 2% randomized exploration slice</td></tr>
+</tbody></table></div></section>
+<section aria-label="A good model also has to be fast and affordable"><h2 class="sx-h2">Unit 4 · A good model also has to be fast and affordable</h2><div class="sx-table-wrap"><table class="sx-table"><caption>A good model also has to be fast and affordable</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>The wait budget and the bill: Autocomplete wait, fast model</td><td>20 ms</td><td>From a concept note</td><td>analysis/why-ladder/latency-cost-quality-serving-tradeoff.json</td><td>from a 20 ms model to a 900 ms LLM</td></tr>
+<tr><td>The wait budget and the bill: Autocomplete wait, large model</td><td>900 ms</td><td>From a concept note</td><td>analysis/why-ladder/latency-cost-quality-serving-tradeoff.json</td><td>from a 20 ms model to a 900 ms LLM</td></tr>
+<tr><td>The wait budget and the bill: Relevance gain in the autocomplete puzzle</td><td>2 %</td><td>From a concept note</td><td>analysis/why-ladder/latency-cost-quality-serving-tradeoff.json</td><td>improves offline relevance by 2%</td></tr>
+<tr><td>The wait budget and the bill: Conversion drop in the autocomplete puzzle</td><td>12 %</td><td>From a concept note</td><td>analysis/why-ladder/latency-cost-quality-serving-tradeoff.json</td><td>conversion drops 12%</td></tr>
+<tr><td>The wait budget and the bill: Share of requests in the slow tail</td><td>1 %</td><td>From a concept note</td><td>analysis/why-ladder/latency-cost-quality-serving-tradeoff.json</td><td>slowest 1% of live requests</td></tr>
+</tbody></table></div></section>
+<section aria-label="An average can hide who it fails"><h2 class="sx-h2">Unit 5 · An average can hide who it fails</h2><div class="sx-table-wrap"><table class="sx-table"><caption>An average can hide who it fails</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>A strong average, a failing group: Global accuracy in the re-run</td><td>95.5 %</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>Headline accuracy looks strong at 95.5%</td></tr>
+<tr><td>A strong average, a failing group: Critical slice accuracy in the re-run</td><td>30 %</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>exposes 30.0% accuracy on the 5% critical subgroup</td></tr>
+<tr><td>A strong average, a failing group: Critical slice share of traffic</td><td>5 %</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>30.0% accuracy on the 5% critical subgroup</td></tr>
+<tr><td>A strong average, a failing group: Voice assistant overall word accuracy</td><td>96 %</td><td>From a concept note</td><td>analysis/why-ladder/sliced-evaluation-and-fairness.json</td><td>96% word accuracy overall</td></tr>
+<tr><td>A strong average, a failing group: Accented speakers who abandon in week one</td><td>35 %</td><td>From a concept note</td><td>analysis/why-ladder/sliced-evaluation-and-fairness.json</td><td>35% of accented speakers abandon</td></tr>
+</tbody></table></div></section>
+<section aria-label="Safe products wrap an unreliable model"><h2 class="sx-h2">Unit 6 · Safe products wrap an unreliable model</h2><div class="sx-table-wrap"><table class="sx-table"><caption>Safe products wrap an unreliable model</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>Treat the model as an untrusted part: Failures per million requests at 99% accuracy</td><td>10,000 failures</td><td>From a concept note</td><td>analysis/why-ladder/system-level-guardrails-around-unreliable-models.json</td><td>fails 10,000 times per million requests</td></tr>
+<tr><td>Treat the model as an untrusted part: Failures per million requests at 98% accuracy</td><td>20,000 failures</td><td>Our reading</td><td>analysis/why-ladder/system-level-guardrails-around-unreliable-models.json</td><td>fails 10,000 times per million requests</td></tr>
+<tr><td>Treat the model as an untrusted part: Accuracy of the model in the failure example</td><td>99 %</td><td>From a concept note</td><td>analysis/why-ladder/system-level-guardrails-around-unreliable-models.json</td><td>Even a 99% accurate model fails</td></tr>
+<tr><td>Treat the model as an untrusted part: Accuracy one step lower</td><td>98 %</td><td>From a concept note</td><td>analysis/why-ladder/system-level-guardrails-around-unreliable-models.json</td><td>from 98% to 99%</td></tr>
+<tr><td>Treat the model as an untrusted part: SQL assistant share of bad queries</td><td>3 %</td><td>From a concept note</td><td>analysis/why-ladder/system-level-guardrails-around-unreliable-models.json</td><td>3% of the time writes a destructive DELETE</td></tr>
+</tbody></table></div></section></main>
+<nav class="sx-nav" aria-label="Pages"><a href="index.html">CMU MLiP / AI Engineering (Spring 2026)</a></nav>
 </body>
 </html>
