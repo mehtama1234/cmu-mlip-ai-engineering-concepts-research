@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en" data-theme="research-dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cmu-mlip-ai-engineering-concepts-research — Signal-Desk Active Learning Workbench</title>
+<style>
+  :root {
+    --page: #faf7f2; --paper: #ffffff; --sand: #f2ece3; --ink: #1f1916; --muted: #655952;
+    --line: #e2d8cc; --line-strong: #c8bbae; --rust: #b54726; --espresso: #2c221e;
+    --on-espresso: #faf7f2; --selected-fill: rgba(181, 71, 38, 0.10); --radius: 10px;
+    --font-display: Georgia, "Iowan Old Style", serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  [data-theme="research-dark"] {
+    color-scheme: dark;
+    --page: #151210; --paper: #1e1916; --sand: #27201c; --ink: #f4ede4; --muted: #b0a398;
+    --line: #342b26; --line-strong: #4d4038; --rust: #e07a54; --espresso: #f4c2a3;
+    --on-espresso: #1c1512; --selected-fill: rgba(224, 122, 84, 0.14);
+  }
+  [data-theme="pitch"] {
+    color-scheme: light;
+    --page: #ffffff; --paper: #ffffff; --sand: #f6f4f0; --ink: #111111; --muted: #57534e;
+    --line: #e5e0d8; --line-strong: #1f1916; --rust: #a63d1e; --espresso: #111111;
+    --on-espresso: #ffffff; --selected-fill: rgba(166, 61, 30, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--page); line-height: 1.55; }
+  .topbar { position: sticky; top: 0; z-index: 20; background: var(--sand); border-bottom: 1.5px solid var(--line-strong); padding: 12px clamp(16px, 4vw, 48px); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { font: 600 1.05rem/1.2 var(--font-display); }
+  .brand small { display: block; font: 500 0.78rem/1.2 var(--font-mono); color: var(--muted); }
+  .themes { display: inline-flex; border: 1.5px solid var(--line-strong); border-radius: 8px; overflow: hidden; background: var(--paper); }
+  .themes button { border: 0; border-inline-start: 1px solid var(--line); background: transparent; color: var(--muted); padding: 6px 10px; font: 600 12px/1 var(--font-body); cursor: pointer; }
+  .themes button:first-child { border-inline-start: 0; }
+  .themes button[aria-pressed="true"] { background: var(--espresso); color: var(--on-espresso); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 64px; display: flex; flex-direction: column; gap: 18px; }
+  .panel { background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .panel--accent { border-top: 4px solid var(--rust); }
+  .eyebrow { margin: 0; font: 600 11px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--rust); }
+  h1 { margin: 6px 0 4px; font: 600 clamp(1.5rem, 2.5vw, 2rem)/1.2 var(--font-display); }
+  h2 { margin: 4px 0 8px; font: 600 1.2rem/1.25 var(--font-display); }
+  .meta { color: var(--muted); font-size: 0.9rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .between { justify-content: space-between; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--paper); color: var(--ink); font: 600 12px/1.1 var(--font-body); cursor: pointer; }
+  .pill[aria-pressed="true"] { background: var(--rust); border-color: var(--rust); color: #fff; }
+  .pill--tag { cursor: default; background: var(--sand); border-color: var(--line); font-family: var(--font-mono); font-size: 11px; }
+  input[type="search"] { flex: 1 1 220px; padding: 8px 12px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: var(--page); color: var(--ink); font: inherit; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .tab { padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: var(--sand); color: var(--ink); font: 600 12px/1.1 var(--font-body); cursor: pointer; }
+  .tab[aria-selected="true"] { background: var(--espresso); border-color: var(--espresso); color: var(--on-espresso); }
+  .ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; list-style: none; padding: 0; margin: 10px 0 0; }
+  .ladder li { background: var(--page); border: 1px solid var(--line); border-top: 3px solid var(--rust); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; }
+  .ladder b { display: block; font: 600 11px/1.2 var(--font-mono); text-transform: uppercase; color: var(--rust); margin-bottom: 4px; }
+  textarea { width: 100%; min-height: 76px; margin-top: 8px; padding: 10px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--page); color: var(--ink); font-family: inherit; }
+  .rubric { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+  .rubric > div { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--page); font-size: 0.9rem; }
+  .labs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; margin-top: 8px; }
+  .metric { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--page); font: 500 11px/1.25 var(--font-mono); }
+  .metric b { display: block; font-size: 13px; color: var(--ink); margin-top: 2px; }
+  .bar { height: 8px; border-radius: 999px; background: var(--sand); overflow: hidden; margin-top: 8px; }
+  .bar > span { display: block; height: 100%; background: var(--rust); transition: width 180ms ease; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">cmu-mlip-ai-engineering-concepts-research<small>Signal-Desk OS · First-Principles Active Learning Workbench</small></div>
+  <div class="themes" role="group" aria-label="Color theme">
+    <button type="button" data-set-theme="research-dark" aria-pressed="true">Dark</button>
+    <button type="button" data-set-theme="research" aria-pressed="false">Paper</button>
+    <button type="button" data-set-theme="pitch" aria-pressed="false">Pitch</button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="panel panel--accent">
+    <p class="eyebrow">Generated 2026-12-09 · Recall-first MML &amp; 5-Rung Why-Ladder</p>
+    <h1>cmu-mlip-ai-engineering-concepts-research — Active Learning Workbench</h1>
+    <div class="meta" id="summary-line">4 validated MML packets · 4 Zero-GPU labs · Press / to search</div>
+    <div class="bar" aria-label="Local mastery progress"><span id="mastery-bar" style="width:0%"></span></div>
+  </section>
+  <section class="panel">
+    <div class="row">
+      <input id="search" type="search" placeholder="Search concepts, plain answers, or mechanisms (press /)..." aria-label="Search concepts">
+      <div class="row" id="limit-pills"></div>
+    </div>
+  </section>
+  <div id="app"></div>
+  <section class="panel" id="labs-section" style="display:none">
+    <p class="eyebrow">Deterministic Zero-GPU verification labs</p>
+    <h2>Verified Simulation Results</h2>
+    <div class="labs-grid" id="labs-grid"></div>
+  </section>
+</main>
+<script>
+const DATA = {"domain_id": "cmu-mlip-ai-engineering-concepts-research", "packets": [{"contract": "first_principles_mml_packet.v1", "id": "course_concept:mlip-drift-monitoring", "kind": "course_lecture", "domain_id": "cmu-mlip-ai-engineering-concepts-research", "title": "Why Static Offline Accuracy Decays Under Shifting Live Traffic", "question_and_purpose": "Why does a model that worked reliably in January often fail quietly by July even when nobody touched the code?", "prior_understanding": "unknown", "everyday_words": ["world", "past", "shift", "watch", "stale"], "layer_1_plain_answer": "Every model learns from a snapshot of the past world. When seasons, customers, or attackers shift, live inputs move into territory the model rarely saw before. Without a continuous watch on fresh inputs and real outcomes, stale models degrade silently while dashboards look green. In a stable factory where parts and lighting never change, a model stays accurate far longer.", "why_ladder": {"what_changed": "Production monitoring tracks both input distribution shifts and delayed ground-truth telemetry (plus shadow/canary rollouts) instead of relying on pre-launch test accuracy.", "why_it_helps": "Catching input shifts or rising proxy-vs-outcome gaps early triggers retraining or fallback rules before degraded predictions compound into business loss.", "why_that_matters": "Every offline test set is a frozen snapshot of the past; as user behavior, prices, or adversaries evolve, past sample support stops covering live reality.", "fundamental_limit": "sample_support", "simple_picture": "Navigating a river with last summer's depth chart after a spring flood moved every sandbar.", "disproof_test": "If input distributions stay stationary and the relationship between inputs and outcomes never changes, a one-time offline test set remains valid indefinitely."}, "familiar_situation": {"example": "Using a five-year-old traffic timetable after a new bridge opens and reroutes half the city's commuters.", "what_analogy_does_not_preserve": "Bridge openings are obvious public events, whereas drift in online traffic often happens gradually across dozens of subtle subpopulations."}, "concepts": [{"word": "shift", "meaning": "A change in incoming live inputs or in the true relationship between inputs and outcomes."}, {"word": "watch", "meaning": "Continuous production telemetry comparing live distributions and delayed outcomes against training baselines."}], "relationships": ["Static offline test sets only cover past sample support.", "Pairing live input-shift monitors with delayed outcome telemetry detects silent decay before losses compound."], "mechanism": ["Log live input feature distributions and compare them against the training baseline window.", "Collect delayed ground-truth labels (or human audit samples) on a slice of live predictions.", "Trigger retraining, threshold adjustment, or safe fallback when drift or outcome error crosses alert bounds."], "boundary": "Input drift alerts can fire on harmless shifts that do not hurt accuracy, so input telemetry must be paired with outcome monitoring.", "precise_terms": [{"term": "Data drift vs concept drift", "plain_anchor": "change in incoming input frequencies versus change in the true input-to-outcome rule"}, {"term": "Telemetry & canary monitoring", "plain_anchor": "tracking live inputs and real outcomes on a small traffic slice before full rollout"}], "evidence": {"source": "raw-material/sources/cmu-mlip-s2026-home.html", "source_sha256": "4d777127ebe99a696d09eeb3f997eb818d7aa5d35cda7b9a7d15b56ec94b931d", "inspection_scope": "selected_sections_read", "source_spans": ["raw-material/sources/cmu-mlip-s2026-home.html: Monitoring: Prometheus, Grafana; M3: Monitoring and CD; concept drift"], "what_proof_does_not_establish": "Input drift alone does not prove accuracy dropped; delayed ground-truth or audit labels are needed to confirm.", "verification_script": "labs/lab02_concept_and_data_drift_monitoring.py"}, "challenge": "Why not just retrain on a fixed monthly schedule? Fixed schedules waste compute during stable periods and react too slowly during sudden adversarial or seasonal shifts.", "transfer": {"scenario": "A spam filter trained on 2024 emails sees accuracy fall from 97% to 71% over six months with no software changes.", "question": "Why did offline validation fail to warn the team, and what monitoring would catch this early?"}, "rubric": {"strong": "Identifies distribution/concept drift away from historical sample support and sets up live input-shift monitors plus delayed ground-truth feedback sampling.", "partial": "Suggests retraining on a schedule without specifying drift telemetry or outcome monitoring.", "misconception": "Thinks high offline accuracy guarantees permanent production reliability."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}, {"contract": "first_principles_mml_packet.v1", "id": "course_concept:mlip-feedback-loops", "kind": "course_lecture", "domain_id": "cmu-mlip-ai-engineering-concepts-research", "title": "Why Retraining Only on Your Own Model's Past Decisions Creates Blind Echo Chambers", "question_and_purpose": "How can a recommendation or loan system accidentally blind itself by learning from its own past choices?", "prior_understanding": "unknown", "everyday_words": ["choice", "hide", "loop", "test", "blind"], "layer_1_plain_answer": "Whenever a system blocks an option, you never see what would have happened if it had been allowed. Retraining only on past choices creates a closed loop that hides entire groups of good options forever. Keeping a small random test slice open breaks the blind loop. If an outside grader checks every case regardless of what the system chose, no blind spot occurs.", "why_ladder": {"what_changed": "Production data collection injects small controlled exploration slices (random holdouts) instead of logging outcomes exclusively on actions the current model chose.", "why_it_helps": "You never observe whether a rejected loan would have repaid or an unshown item would have been clicked, so small exploration prevents self-reinforcing blind spots.", "why_that_matters": "Closed-loop systems shape their own future training data; without exploration, early mistakes lock in permanently.", "fundamental_limit": "feedback_or_delay", "simple_picture": "A restaurant manager who stops ordering fish because nobody ordered fish on a rainy Monday, then concludes months later that 'zero customers ever buy fish.'", "disproof_test": "If you reserve a 2% randomized exploration slice, you immediately measure whether rejected categories actually perform well instead of staying blind to them."}, "familiar_situation": {"example": "Only ever inviting past attendees to a club meeting and concluding that nobody outside that small circle is interested.", "what_analogy_does_not_preserve": "In high-stakes domains like lending or medicine, random exploration carries real human cost and must be tightly bounded and ethically reviewed."}, "concepts": [{"word": "loop", "meaning": "Retraining a model solely on outcomes from its own past selections."}, {"word": "test", "meaning": "A small randomized holdout slice that keeps visibility into options the model would otherwise block."}], "relationships": ["Blocking an option censors its true outcome from future training logs.", "Bounded exploration slices restore unbiased feedback on unselected options."], "mechanism": ["Route a small, bounded fraction of traffic to controlled exploration or randomized holdout.", "Log outcomes for both model-selected and exploration-selected actions.", "Retrain using propensity-weighted or exploration-augmented datasets to correct selection bias."], "boundary": "In high-stakes domains (lending, healthcare), random exploration carries human cost and must be tightly bounded or replaced with external audits.", "precise_terms": [{"term": "Censored feedback loop", "plain_anchor": "a closed loop where outcomes are observed only for actions the deployed model selected"}, {"term": "Controlled exploration holdout", "plain_anchor": "a small randomized traffic slice keeping unbiased visibility into unselected options"}], "evidence": {"source": "raw-material/sources/cmu-mlip-s2026-home.html", "source_sha256": "4d777127ebe99a696d09eeb3f997eb818d7aa5d35cda7b9a7d15b56ec94b931d", "inspection_scope": "selected_sections_read", "source_spans": ["raw-material/sources/cmu-mlip-s2026-home.html: feedback loops; Testing and Experimenting in Production; M4: Fairness, Security and Feedback Loops"], "what_proof_does_not_establish": "Exploration alone does not fix label noise or delayed outcomes if feedback arrives months later.", "verification_script": "labs/lab03_feedback_loops_and_selection_bias.py"}, "challenge": "Won't retraining every week on fresh production logs fix bias? No—retraining faster on censored logs only reinforces the same blind spots.", "transfer": {"scenario": "A hiring screener auto-rejects candidates without a specific degree, and HR retrains the screener yearly using only hired employees' reviews.", "question": "Why can the screener never discover strong non-degree talent, and how do you break the loop?"}, "rubric": {"strong": "Identifies censored outcomes from a closed feedback loop and recommends bounded exploration or independent audit evaluations.", "partial": "Notes the dataset lacks non-degree hires without explaining the closed-loop retraining mechanism.", "misconception": "Thinks retraining more frequently on fresh production logs automatically fixes selection bias."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}, {"contract": "first_principles_mml_packet.v1", "id": "course_concept:mlip-system-safety-architecture", "kind": "course_lecture", "domain_id": "cmu-mlip-ai-engineering-concepts-research", "title": "Why Reliable AI Products Wrap Probabilistic Models Inside Deterministic Guardrails", "question_and_purpose": "How can you ship a safe, dependable product built around an AI model that will always make occasional mistakes?", "prior_understanding": "unknown", "everyday_words": ["mistake", "wrap", "rule", "safe", "limit"], "layer_1_plain_answer": "No matter how smart a model gets, it will still make an occasional mistake across millions of requests. Instead of waiting for perfection, wrap the model inside strict software rules that check outputs, limit damage, and fall back to a safe default when unsure. System design turns an imperfect part into a dependable whole. If a product allows irreversible actions with zero rule checks, even a tiny error rate causes severe harm.", "why_ladder": {"what_changed": "System-level AI engineering designs non-deterministic models as untrusted subcomponents wrapped by deterministic validators, fallback paths, circuit breakers, and undoable actions.", "why_it_helps": "Even a 99% accurate model fails 10,000 times per million requests; deterministic wrappers bound the blast radius of every inevitable mistake.", "why_that_matters": "Improving a model from 98% to 99% never reaches 100% reliability, so product safety must come from system architecture rather than model perfection.", "fundamental_limit": "boundary_constraint", "simple_picture": "Putting an automatic over-temperature shutoff switch on a smart oven so even if the software glitches, the house never burns down.", "disproof_test": "Injecting a deliberately wrong model output into a well-architected system should trigger a safe fallback or human review rather than corrupting the database."}, "familiar_situation": {"example": "Aviation checklists and mechanical stall warnings that keep flights safe even when an instrument or pilot slips.", "what_analogy_does_not_preserve": "Mechanical stall switches rely on simple physics, whereas validating open-ended text or agent actions requires careful domain-specific invariants."}, "concepts": [{"word": "wrap", "meaning": "Surrounding a probabilistic model with deterministic code checks before any output reaches users or databases."}, {"word": "limit", "meaning": "Enforcing hard permission, cost, and blast-radius caps that the model cannot override."}], "relationships": ["Non-zero model error rates scale linearly with request volume.", "Deterministic wrappers intercept bad outputs and route them to safe fallbacks."], "mechanism": ["Treat model outputs as untrusted user input.", "Validate outputs against deterministic schemas, allowlists, and permission boundaries.", "Route failed checks to a safe fallback, human review, or undoable staging step."], "boundary": "Deterministic wrappers catch structural and permission violations, whereas subtle semantic errors in open-ended text still require domain-specific invariants.", "precise_terms": [{"term": "Deterministic guardrail", "plain_anchor": "a hard code-enforced check or permission limit that cannot be bypassed by model errors"}, {"term": "Graceful degradation / fallback", "plain_anchor": "a safe default path invoked automatically when model output checks fail"}], "evidence": {"source": "raw-material/sources/cmu-mlip-s2026-home.html", "source_sha256": "4d777127ebe99a696d09eeb3f997eb818d7aa5d35cda7b9a7d15b56ec94b931d", "inspection_scope": "selected_sections_read", "source_spans": ["raw-material/sources/cmu-mlip-s2026-home.html: Safety; Behavioral Model Testing; responsible AI"], "what_proof_does_not_establish": "Guardrails reduce blast radius but do not eliminate the need for human oversight on novel failure modes.", "verification_script": "labs/lab04_system_level_guardrails_around_unreliable_models.py"}, "challenge": "What if we just tell the model in the prompt to never delete data? Prompt instructions are probabilistic suggestions, not hard security or safety boundaries.", "transfer": {"scenario": "An LLM SQL assistant writes correct queries 97% of the time, but 3% of the time writes a destructive DELETE or slow full-table scan.", "question": "How should the product architecture make it safe to ship today?"}, "rubric": {"strong": "Wraps the LLM in a read-only DB role, deterministic SQL parser/whitelist, row/timeout caps, and safe error fallback rather than trusting prompt wording.", "partial": "Suggests prompting the model not to run DELETE without adding deterministic enforcement.", "misconception": "Believes raising model accuracy from 97% to 99.5% removes the need for system guardrails."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}, {"contract": "first_principles_mml_packet.v1", "id": "course_concept:mlip-training-serving-skew", "kind": "course_lecture", "domain_id": "cmu-mlip-ai-engineering-concepts-research", "title": "Why Separate Code Paths for Training and Serving Silently Corrupt Live Predictions", "question_and_purpose": "Why can a model that aced every offline test suddenly make terrible guesses in production even when the world has not changed?", "prior_understanding": "unknown", "everyday_words": ["path", "clean", "live", "match", "silent"], "layer_1_plain_answer": "Teams often clean training data with one script and clean live traffic with a second fast script. Tiny differences, like how missing blanks or time zones are filled, shift the live numbers out of alignment. Because the model never throws a crash error, silent failure spreads until both paths share one exact match. If both training and live serving run the same versioned code, this silent mismatch vanishes.", "why_ladder": {"what_changed": "Feature stores and shared transformation libraries execute the exact same preprocessing code and point-in-time joins in both offline training and online serving.", "why_it_helps": "Eliminating duplicate preprocessing implementations prevents subtle discrepancies (null defaults, timezone rounding, unit conversions) from feeding the live model inputs it never saw in training.", "why_that_matters": "A model has no way to raise a syntax error when an input feature silently shifts units; it simply outputs confident garbage.", "fundamental_limit": "information", "simple_picture": "Training a pilot in a simulator whose altimeter reads feet while the real cockpit altimeter reads meters: the controls look identical, yet every decision is off by 3x.", "disproof_test": "Log raw serving inputs and replay them through the offline training pipeline: any mismatch between logged online features and replayed offline features exposes active skew."}, "familiar_situation": {"example": "Measuring cake ingredients with metric spoons during practice and US cups on wedding day without noticing the recipe labels changed.", "what_analogy_does_not_preserve": "Baking skew shows up immediately in one cake, whereas live software pipelines can serve millions of subtly degraded predictions before anyone notices."}, "concepts": [{"word": "path", "meaning": "The sequence of code steps that turns raw events into numbers for the model."}, {"word": "match", "meaning": "Confirming that live serving computes the exact same feature values as offline training for the same event."}], "relationships": ["Duplicating preprocessing across offline and online codebases introduces silent numeric drift.", "Sharing one versioned transform artifact and running parity replay tests prevents silent skew."], "mechanism": ["Package feature cleaning and scaling into a single versioned library or feature store.", "Run the exact same artifact during batch training and online inference.", "Log raw serving events and computed features, then replay them offline to verify zero parity drift."], "boundary": "Zero code skew guarantees identical feature computation for a given input, but real-world distribution drift still occurs over time.", "precise_terms": [{"term": "Training-serving skew", "plain_anchor": "mismatch between how features are computed offline versus live"}, {"term": "Feature parity test", "plain_anchor": "automated check confirming live logged features match offline replayed features"}], "evidence": {"source": "raw-material/sources/cmu-mlip-s2026-home.html", "source_sha256": "4d777127ebe99a696d09eeb3f997eb818d7aa5d35cda7b9a7d15b56ec94b931d", "inspection_scope": "selected_sections_read", "source_spans": ["raw-material/sources/cmu-mlip-s2026-home.html: Automating and Testing ML Pipelines; Deploying a Model; Data Quality"], "what_proof_does_not_establish": "Does not prevent external world drift when user behavior changes over time.", "verification_script": "labs/lab01_training_serving_skew.py"}, "challenge": "Our serving service returned zero HTTP 500 errors, so the pipeline must be fine. Models do not throw runtime errors on shifted units or wrong timezones; they silently emit wrong predictions.", "transfer": {"scenario": "A fraud model trained on Python-normalized timestamps (UTC) is deployed in a Java service that sends local server time, and accuracy drops 18% overnight with zero server exceptions.", "question": "What caused the drop, and how do you prevent it permanently?"}, "rubric": {"strong": "Identifies training-serving skew from duplicated preprocessing and fixes it with a single shared transform artifact plus logged-feature parity tests.", "partial": "Spots the timezone bug without proposing shared transforms or parity replay monitoring.", "misconception": "Assumes zero HTTP 500 errors means the ML pipeline is healthy."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}], "labs": [{"lab_id": "lab01_training_serving_skew", "title": "Training-Serving Skew vs Shared Transform Parity", "passed": true, "metrics": {"events": 500, "skewed_online_accuracy": 0.196, "shared_transform_accuracy": 1.0, "parity_mismatches_caught": 500}, "summary": "Duplicated online preprocessing drops accuracy with zero runtime exceptions; shared transform restores 1.0 parity."}, {"lab_id": "lab02_concept_and_data_drift_monitoring", "title": "Static Offline Accuracy vs Live Drift Telemetry", "passed": true, "metrics": {"offline_test_accuracy": 1.0, "live_drifted_accuracy": 0.64, "input_mean_shift": 0.327, "drift_alert_triggered": true}, "summary": "Offline accuracy stays 1.0 while live accuracy decays under drift; input shift + outcome telemetry triggers early alert."}, {"lab_id": "lab03_feedback_loops_and_selection_bias", "title": "Closed-Loop Censored Feedback vs Exploration Holdout", "passed": true, "metrics": {"closed_loop_subgroup_b_observed": 0, "exploration_subgroup_b_observed": 57, "estimated_subgroup_b_positive_rate": 0.789}, "summary": "Without exploration, subgroup B remains completely censored (0 samples); a 10% holdout recovers true positive rate."}, {"lab_id": "lab04_system_level_guardrails_around_unreliable_models", "title": "Deterministic Guardrails Around 97%-Accurate SQL Model", "passed": true, "metrics": {"total_requests": 10000, "unguarded_destructive_execs": 295, "guarded_destructive_execs": 0, "safe_fallbacks_triggered": 295}, "summary": "Even a 97%-accurate model emits ~300 destructive queries per 10k requests; deterministic allowlist blocks 100% of them."}]};
+const STORE_KEY = "signal-desk.learn." + DATA.domain_id;
+const THEME_KEY = "signal-desk.theme.v1";
+const LIMITS = ["information","waiting_or_movement","feedback_or_delay","sample_support","boundary_constraint","incentive_or_proxy_gap"];
+let activeLimit = "all";
+let query = "";
+let mastery = {};
+try { mastery = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch { mastery = {}; }
+
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  document.querySelectorAll("[data-set-theme]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.setTheme === t)));
+  try { localStorage.setItem(THEME_KEY, t); } catch {}
+}
+try { const saved = localStorage.getItem(THEME_KEY); if (saved) applyTheme(saved); } catch {}
+document.querySelectorAll("[data-set-theme]").forEach(b => b.addEventListener("click", () => applyTheme(b.dataset.setTheme)));
+
+const searchEl = document.getElementById("search");
+searchEl.addEventListener("input", () => { query = searchEl.value.trim().toLowerCase(); render(); });
+window.addEventListener("keydown", (e) => {
+  if (e.key === "/" && document.activeElement !== searchEl && document.activeElement.tagName !== "TEXTAREA") {
+    e.preventDefault(); searchEl.focus();
+  }
+});
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+}
+
+function updateMasteryUI() {
+  const total = DATA.packets.length || 1;
+  const strong = Object.values(mastery).filter(v => v === "strong").length;
+  const graded = Object.keys(mastery).length;
+  document.getElementById("mastery-bar").style.width = Math.round((strong / total) * 100) + "%";
+  document.getElementById("summary-line").textContent =
+    `${DATA.packets.length} validated MML packets · ${DATA.labs.length} Zero-GPU labs · ${strong} strong / ${graded} self-graded`;
+}
+
+function renderLimitPills() {
+  const host = document.getElementById("limit-pills");
+  host.innerHTML = "";
+  const counts = {};
+  DATA.packets.forEach(p => { const l = (p.why_ladder || {}).fundamental_limit || "boundary_constraint"; counts[l] = (counts[l] || 0) + 1; });
+  const mk = (id, label) => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "pill"; btn.textContent = label;
+    btn.setAttribute("aria-pressed", String(activeLimit === id));
+    btn.onclick = () => { activeLimit = id; renderLimitPills(); render(); };
+    host.appendChild(btn);
+  };
+  mk("all", `All (${DATA.packets.length})`);
+  LIMITS.forEach(l => { if (counts[l]) mk(l, `${l.replace(/_/g," ")} (${counts[l]})`); });
+}
+
+function render() {
+  updateMasteryUI();
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  const list = DATA.packets.filter(p => {
+    const wl = p.why_ladder || {};
+    if (activeLimit !== "all" && wl.fundamental_limit !== activeLimit) return false;
+    if (!query) return true;
+    return [p.title, p.question_and_purpose, p.layer_1_plain_answer, wl.what_changed].join(" ").toLowerCase().includes(query);
+  });
+  if (!list.length) {
+    app.innerHTML = '<div class="panel">No matching validated MML packets.</div>';
+    return;
+  }
+  list.forEach((p, idx) => {
+    const wl = p.why_ladder || {};
+    const fam = p.familiar_situation || {};
+    const tr = p.transfer || {};
+    const rb = p.rubric || {};
+    const rev = p.revision_data || {};
+    const id = p.id || p.title || String(idx);
+    const card = document.createElement("article");
+    card.className = "panel";
+    card.style.marginBottom = "14px";
+    card.innerHTML = `
+      <div class="row between">
+        <div class="row">
+          <span class="pill pill--tag">${esc(wl.fundamental_limit || "limit")}</span>
+          <span class="pill pill--tag">${esc(rev.review_status || "draft_awaiting_meaning_review")}</span>
+          ${mastery[id] ? `<span class="pill pill--tag">Self-grade: ${esc(mastery[id])}</span>` : ""}
+        </div>
+        <span class="meta">#${idx + 1}</span>
+      </div>
+      <h2>${esc(p.title || p.id)}</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" class="tab" data-tab="l1" aria-selected="true">Layer 1 · Everyday Words &amp; 5-Rung Ladder</button>
+        <button type="button" role="tab" class="tab" data-tab="l2" aria-selected="false">Layer 2 · Analogy &amp; Transfer Check</button>
+        <button type="button" role="tab" class="tab" data-tab="l3" aria-selected="false">Layer 3 · Formal &amp; Provenance</button>
+      </div>
+      <div data-pane="l1">
+        <p><strong>Puzzle:</strong> ${esc(p.question_and_purpose || "")}</p>
+        <p>${esc(p.layer_1_plain_answer || "")}</p>
+        <ol class="ladder">
+          <li><b>1 · What changed</b>${esc(wl.what_changed || "")}</li>
+          <li><b>2 · Why it helps</b>${esc(wl.why_it_helps || "")}</li>
+          <li><b>3 · Why that matters</b>${esc(wl.why_that_matters || "")}</li>
+          <li><b>4 · Simple picture</b>${esc(wl.simple_picture || "")}</li>
+          <li><b>5 · Disproof test</b>${esc(wl.disproof_test || "")}</li>
+        </ol>
+      </div>
+      <div data-pane="l2" style="display:none">
+        <p><strong>Familiar analogy:</strong> ${esc(fam.example || "")}</p>
+        <p><strong>Where the analogy breaks:</strong> ${esc(fam.what_analogy_does_not_preserve || "")}</p>
+        <p><strong>Transfer scenario:</strong> ${esc(tr.scenario || "")}<br><em>${esc(tr.question || "")}</em></p>
+        <textarea placeholder="Write your plain-language transfer answer before revealing the rubric..."></textarea>
+        <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Reveal Strong / Partial / Misconception Rubric</summary>
+          <div class="rubric">
+            <div><strong>Strong:</strong> ${esc(rb.strong || "")}</div>
+            <div><strong>Partial:</strong> ${esc(rb.partial || "")}</div>
+            <div><strong>Misconception:</strong> ${esc(rb.misconception || "")}</div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <span class="meta">Self-grade:</span>
+            <button type="button" class="pill" data-grade="strong">Strong</button>
+            <button type="button" class="pill" data-grade="partial">Partial</button>
+            <button type="button" class="pill" data-grade="review">Review again</button>
+          </div>
+        </details>
+      </div>
+      <div data-pane="l3" style="display:none">
+        <p><strong>Precise terms:</strong> ${esc(JSON.stringify(p.precise_terms || []))}</p>
+        <p class="meta"><strong>Claims allowed:</strong> ${esc(rev.claims_allowed === true ? "true" : "false")}</p>
+      </div>`;
+    card.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        const t = btn.dataset.tab;
+        card.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+        card.querySelectorAll("[data-pane]").forEach(pane => { pane.style.display = pane.dataset.pane === t ? "" : "none"; });
+      };
+    });
+    card.querySelectorAll("[data-grade]").forEach(btn => {
+      btn.onclick = () => {
+        mastery[id] = btn.dataset.grade;
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(mastery)); } catch {}
+        render();
+      };
+    });
+    app.appendChild(card);
+  });
+}
+
+if (DATA.labs && DATA.labs.length) {
+  document.getElementById("labs-section").style.display = "";
+  const grid = document.getElementById("labs-grid");
+  DATA.labs.forEach(lab => {
+    const div = document.createElement("div");
+    div.className = "panel";
+    const metrics = Object.entries(lab.metrics || {}).slice(0, 6).map(([k, v]) =>
+      `<div class="metric">${esc(k.replace(/_/g," "))}<b>${esc(v)}</b></div>`).join("");
+    div.innerHTML = `<span class="pill pill--tag">${esc(lab.fundamental_limit || "lab")}</span><h3 style="margin:6px 0 4px">${esc(lab.topic || lab.lab_id)}</h3><div class="meta">${esc(lab.lab_id || "")}</div><div class="metric-grid">${metrics}</div>`;
+    grid.appendChild(div);
+  });
+}
+
+renderLimitPills();
+render();
+</script>
+</body>
+</html>

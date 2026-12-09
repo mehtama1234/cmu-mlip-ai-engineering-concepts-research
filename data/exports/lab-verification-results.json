@@ -1,0 +1,53 @@
+{
+  "generated_at": "2026-12-09T16:17:40+00:00",
+  "lab_count": 4,
+  "labs": [
+    {
+      "lab_id": "lab01_training_serving_skew",
+      "title": "Training-Serving Skew vs Shared Transform Parity",
+      "passed": true,
+      "metrics": {
+        "events": 500,
+        "skewed_online_accuracy": 0.196,
+        "shared_transform_accuracy": 1.0,
+        "parity_mismatches_caught": 500
+      },
+      "summary": "Duplicated online preprocessing drops accuracy with zero runtime exceptions; shared transform restores 1.0 parity."
+    },
+    {
+      "lab_id": "lab02_concept_and_data_drift_monitoring",
+      "title": "Static Offline Accuracy vs Live Drift Telemetry",
+      "passed": true,
+      "metrics": {
+        "offline_test_accuracy": 1.0,
+        "live_drifted_accuracy": 0.64,
+        "input_mean_shift": 0.327,
+        "drift_alert_triggered": true
+      },
+      "summary": "Offline accuracy stays 1.0 while live accuracy decays under drift; input shift + outcome telemetry triggers early alert."
+    },
+    {
+      "lab_id": "lab03_feedback_loops_and_selection_bias",
+      "title": "Closed-Loop Censored Feedback vs Exploration Holdout",
+      "passed": true,
+      "metrics": {
+        "closed_loop_subgroup_b_observed": 0,
+        "exploration_subgroup_b_observed": 57,
+        "estimated_subgroup_b_positive_rate": 0.789
+      },
+      "summary": "Without exploration, subgroup B remains completely censored (0 samples); a 10% holdout recovers true positive rate."
+    },
+    {
+      "lab_id": "lab04_system_level_guardrails_around_unreliable_models",
+      "title": "Deterministic Guardrails Around 97%-Accurate SQL Model",
+      "passed": true,
+      "metrics": {
+        "total_requests": 10000,
+        "unguarded_destructive_execs": 295,
+        "guarded_destructive_execs": 0,
+        "safe_fallbacks_triggered": 295
+      },
+      "summary": "Even a 97%-accurate model emits ~300 destructive queries per 10k requests; deterministic allowlist blocks 100% of them."
+    }
+  ]
+}

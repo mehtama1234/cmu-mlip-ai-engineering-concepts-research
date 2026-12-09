@@ -1,0 +1,84 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_concept:mlip-system-safety-architecture",
+  "kind": "course_lecture",
+  "domain_id": "cmu-mlip-ai-engineering-concepts-research",
+  "title": "Why Reliable AI Products Wrap Probabilistic Models Inside Deterministic Guardrails",
+  "question_and_purpose": "How can you ship a safe, dependable product built around an AI model that will always make occasional mistakes?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "mistake",
+    "wrap",
+    "rule",
+    "safe",
+    "limit"
+  ],
+  "layer_1_plain_answer": "No matter how smart a model gets, it will still make an occasional mistake across millions of requests. Instead of waiting for perfection, wrap the model inside strict software rules that check outputs, limit damage, and fall back to a safe default when unsure. System design turns an imperfect part into a dependable whole. If a product allows irreversible actions with zero rule checks, even a tiny error rate causes severe harm.",
+  "why_ladder": {
+    "what_changed": "System-level AI engineering designs non-deterministic models as untrusted subcomponents wrapped by deterministic validators, fallback paths, circuit breakers, and undoable actions.",
+    "why_it_helps": "Even a 99% accurate model fails 10,000 times per million requests; deterministic wrappers bound the blast radius of every inevitable mistake.",
+    "why_that_matters": "Improving a model from 98% to 99% never reaches 100% reliability, so product safety must come from system architecture rather than model perfection.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "Putting an automatic over-temperature shutoff switch on a smart oven so even if the software glitches, the house never burns down.",
+    "disproof_test": "Injecting a deliberately wrong model output into a well-architected system should trigger a safe fallback or human review rather than corrupting the database."
+  },
+  "familiar_situation": {
+    "example": "Aviation checklists and mechanical stall warnings that keep flights safe even when an instrument or pilot slips.",
+    "what_analogy_does_not_preserve": "Mechanical stall switches rely on simple physics, whereas validating open-ended text or agent actions requires careful domain-specific invariants."
+  },
+  "concepts": [
+    {
+      "word": "wrap",
+      "meaning": "Surrounding a probabilistic model with deterministic code checks before any output reaches users or databases."
+    },
+    {
+      "word": "limit",
+      "meaning": "Enforcing hard permission, cost, and blast-radius caps that the model cannot override."
+    }
+  ],
+  "relationships": [
+    "Non-zero model error rates scale linearly with request volume.",
+    "Deterministic wrappers intercept bad outputs and route them to safe fallbacks."
+  ],
+  "mechanism": [
+    "Treat model outputs as untrusted user input.",
+    "Validate outputs against deterministic schemas, allowlists, and permission boundaries.",
+    "Route failed checks to a safe fallback, human review, or undoable staging step."
+  ],
+  "boundary": "Deterministic wrappers catch structural and permission violations, whereas subtle semantic errors in open-ended text still require domain-specific invariants.",
+  "precise_terms": [
+    {
+      "term": "Deterministic guardrail",
+      "plain_anchor": "a hard code-enforced check or permission limit that cannot be bypassed by model errors"
+    },
+    {
+      "term": "Graceful degradation / fallback",
+      "plain_anchor": "a safe default path invoked automatically when model output checks fail"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/sources/cmu-mlip-s2026-home.html",
+    "source_sha256": "4d777127ebe99a696d09eeb3f997eb818d7aa5d35cda7b9a7d15b56ec94b931d",
+    "inspection_scope": "selected_sections_read",
+    "source_spans": [
+      "raw-material/sources/cmu-mlip-s2026-home.html: Safety; Behavioral Model Testing; responsible AI"
+    ],
+    "what_proof_does_not_establish": "Guardrails reduce blast radius but do not eliminate the need for human oversight on novel failure modes.",
+    "verification_script": "labs/lab04_system_level_guardrails_around_unreliable_models.py"
+  },
+  "challenge": "What if we just tell the model in the prompt to never delete data? Prompt instructions are probabilistic suggestions, not hard security or safety boundaries.",
+  "transfer": {
+    "scenario": "An LLM SQL assistant writes correct queries 97% of the time, but 3% of the time writes a destructive DELETE or slow full-table scan.",
+    "question": "How should the product architecture make it safe to ship today?"
+  },
+  "rubric": {
+    "strong": "Wraps the LLM in a read-only DB role, deterministic SQL parser/whitelist, row/timeout caps, and safe error fallback rather than trusting prompt wording.",
+    "partial": "Suggests prompting the model not to run DELETE without adding deterministic enforcement.",
+    "misconception": "Believes raising model accuracy from 97% to 99.5% removes the need for system guardrails."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

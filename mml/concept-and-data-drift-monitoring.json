@@ -1,0 +1,84 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_concept:mlip-drift-monitoring",
+  "kind": "course_lecture",
+  "domain_id": "cmu-mlip-ai-engineering-concepts-research",
+  "title": "Why Static Offline Accuracy Decays Under Shifting Live Traffic",
+  "question_and_purpose": "Why does a model that worked reliably in January often fail quietly by July even when nobody touched the code?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "world",
+    "past",
+    "shift",
+    "watch",
+    "stale"
+  ],
+  "layer_1_plain_answer": "Every model learns from a snapshot of the past world. When seasons, customers, or attackers shift, live inputs move into territory the model rarely saw before. Without a continuous watch on fresh inputs and real outcomes, stale models degrade silently while dashboards look green. In a stable factory where parts and lighting never change, a model stays accurate far longer.",
+  "why_ladder": {
+    "what_changed": "Production monitoring tracks both input distribution shifts and delayed ground-truth telemetry (plus shadow/canary rollouts) instead of relying on pre-launch test accuracy.",
+    "why_it_helps": "Catching input shifts or rising proxy-vs-outcome gaps early triggers retraining or fallback rules before degraded predictions compound into business loss.",
+    "why_that_matters": "Every offline test set is a frozen snapshot of the past; as user behavior, prices, or adversaries evolve, past sample support stops covering live reality.",
+    "fundamental_limit": "sample_support",
+    "simple_picture": "Navigating a river with last summer's depth chart after a spring flood moved every sandbar.",
+    "disproof_test": "If input distributions stay stationary and the relationship between inputs and outcomes never changes, a one-time offline test set remains valid indefinitely."
+  },
+  "familiar_situation": {
+    "example": "Using a five-year-old traffic timetable after a new bridge opens and reroutes half the city's commuters.",
+    "what_analogy_does_not_preserve": "Bridge openings are obvious public events, whereas drift in online traffic often happens gradually across dozens of subtle subpopulations."
+  },
+  "concepts": [
+    {
+      "word": "shift",
+      "meaning": "A change in incoming live inputs or in the true relationship between inputs and outcomes."
+    },
+    {
+      "word": "watch",
+      "meaning": "Continuous production telemetry comparing live distributions and delayed outcomes against training baselines."
+    }
+  ],
+  "relationships": [
+    "Static offline test sets only cover past sample support.",
+    "Pairing live input-shift monitors with delayed outcome telemetry detects silent decay before losses compound."
+  ],
+  "mechanism": [
+    "Log live input feature distributions and compare them against the training baseline window.",
+    "Collect delayed ground-truth labels (or human audit samples) on a slice of live predictions.",
+    "Trigger retraining, threshold adjustment, or safe fallback when drift or outcome error crosses alert bounds."
+  ],
+  "boundary": "Input drift alerts can fire on harmless shifts that do not hurt accuracy, so input telemetry must be paired with outcome monitoring.",
+  "precise_terms": [
+    {
+      "term": "Data drift vs concept drift",
+      "plain_anchor": "change in incoming input frequencies versus change in the true input-to-outcome rule"
+    },
+    {
+      "term": "Telemetry & canary monitoring",
+      "plain_anchor": "tracking live inputs and real outcomes on a small traffic slice before full rollout"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/sources/cmu-mlip-s2026-home.html",
+    "source_sha256": "4d777127ebe99a696d09eeb3f997eb818d7aa5d35cda7b9a7d15b56ec94b931d",
+    "inspection_scope": "selected_sections_read",
+    "source_spans": [
+      "raw-material/sources/cmu-mlip-s2026-home.html: Monitoring: Prometheus, Grafana; M3: Monitoring and CD; concept drift"
+    ],
+    "what_proof_does_not_establish": "Input drift alone does not prove accuracy dropped; delayed ground-truth or audit labels are needed to confirm.",
+    "verification_script": "labs/lab02_concept_and_data_drift_monitoring.py"
+  },
+  "challenge": "Why not just retrain on a fixed monthly schedule? Fixed schedules waste compute during stable periods and react too slowly during sudden adversarial or seasonal shifts.",
+  "transfer": {
+    "scenario": "A spam filter trained on 2024 emails sees accuracy fall from 97% to 71% over six months with no software changes.",
+    "question": "Why did offline validation fail to warn the team, and what monitoring would catch this early?"
+  },
+  "rubric": {
+    "strong": "Identifies distribution/concept drift away from historical sample support and sets up live input-shift monitors plus delayed ground-truth feedback sampling.",
+    "partial": "Suggests retraining on a schedule without specifying drift telemetry or outcome monitoring.",
+    "misconception": "Thinks high offline accuracy guarantees permanent production reliability."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

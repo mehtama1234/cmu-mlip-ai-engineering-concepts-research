@@ -1,0 +1,68 @@
+{
+  "root_folder_id": "1QJhgTUV1xJFXwEN8HOiIeI6eON80WCmu",
+  "subfolder_id": "1s2pklyOrTmGjYH61OdyAQCkmVxHLw7TZ",
+  "files": {
+    "concept-and-data-drift-monitoring-clean-writeup.md": {
+      "id": "1gmAMIM-wZTOeF3gCpWD-zruxnAKXFrGVWhtO5qCosZ8",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:17:44+00:00"
+    },
+    "concept-and-data-drift-monitoring-notebooklm-source.md": {
+      "id": "14ZfeX_jxvMhJJmR6ThauD80Wy9ljpJ94JPCMPfmoqIo",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:17:47+00:00"
+    },
+    "feedback-loops-and-selection-bias-clean-writeup.md": {
+      "id": "1f4k4zuRHc3sCA2nlLBTf_rohXZAw_ERvhGoIYEYzGvo",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:17:51+00:00"
+    },
+    "feedback-loops-and-selection-bias-notebooklm-source.md": {
+      "id": "1OBehl3hC_7nOSFDjebMLs__b56JX3jzOKuQJRjWE0Yo",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:17:54+00:00"
+    },
+    "system-level-guardrails-around-unreliable-models-clean-writeup.md": {
+      "id": "16TPHnPErRfW1HeKY9R2l-psIGxWGwuIpeH34vm3eJZk",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:17:57+00:00"
+    },
+    "system-level-guardrails-around-unreliable-models-notebooklm-source.md": {
+      "id": "170uGvZQYLucOTIxT0UicEmvyn7FS7jvoYVV2j2iG3iE",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:00+00:00"
+    },
+    "training-serving-skew-clean-writeup.md": {
+      "id": "1xj0SZ6XloQH1V4kLXm-QzWwhz1ayQy4jLsg9GGC-Sao",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:02+00:00"
+    },
+    "training-serving-skew-notebooklm-source.md": {
+      "id": "16QbNxIG6nZi6e4vUxA4Gnwxoy5-H-8f1eku-bAg80U4",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:05+00:00"
+    },
+    "concept-and-data-drift-monitoring-podcast-prompt.txt": {
+      "id": "1zH5e8qL7XrSVWUtMQ_XI7dbSC2R60VV3",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:18:06+00:00"
+    },
+    "feedback-loops-and-selection-bias-podcast-prompt.txt": {
+      "id": "1DMsnWLQlS-Z1V75fe29PF7s1pBUZwklw",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:18:07+00:00"
+    },
+    "system-level-guardrails-around-unreliable-models-podcast-prompt.txt": {
+      "id": "1WRV_Usuk_4n2FZPN86dnw4hvwxp2RIMK",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:18:08+00:00"
+    },
+    "training-serving-skew-podcast-prompt.txt": {
+      "id": "1vbYqQF3li7hKMv_Sk4_ZtV3-VhhdVAb3",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:18:09+00:00"
+    }
+  },
+  "subfolder_url": "https://drive.google.com/drive/folders/1s2pklyOrTmGjYH61OdyAQCkmVxHLw7TZ",
+  "updated_at": "2026-12-09T16:18:09+00:00"
+}

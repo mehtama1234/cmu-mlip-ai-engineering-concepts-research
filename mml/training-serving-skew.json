@@ -1,0 +1,84 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_concept:mlip-training-serving-skew",
+  "kind": "course_lecture",
+  "domain_id": "cmu-mlip-ai-engineering-concepts-research",
+  "title": "Why Separate Code Paths for Training and Serving Silently Corrupt Live Predictions",
+  "question_and_purpose": "Why can a model that aced every offline test suddenly make terrible guesses in production even when the world has not changed?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "path",
+    "clean",
+    "live",
+    "match",
+    "silent"
+  ],
+  "layer_1_plain_answer": "Teams often clean training data with one script and clean live traffic with a second fast script. Tiny differences, like how missing blanks or time zones are filled, shift the live numbers out of alignment. Because the model never throws a crash error, silent failure spreads until both paths share one exact match. If both training and live serving run the same versioned code, this silent mismatch vanishes.",
+  "why_ladder": {
+    "what_changed": "Feature stores and shared transformation libraries execute the exact same preprocessing code and point-in-time joins in both offline training and online serving.",
+    "why_it_helps": "Eliminating duplicate preprocessing implementations prevents subtle discrepancies (null defaults, timezone rounding, unit conversions) from feeding the live model inputs it never saw in training.",
+    "why_that_matters": "A model has no way to raise a syntax error when an input feature silently shifts units; it simply outputs confident garbage.",
+    "fundamental_limit": "information",
+    "simple_picture": "Training a pilot in a simulator whose altimeter reads feet while the real cockpit altimeter reads meters: the controls look identical, yet every decision is off by 3x.",
+    "disproof_test": "Log raw serving inputs and replay them through the offline training pipeline: any mismatch between logged online features and replayed offline features exposes active skew."
+  },
+  "familiar_situation": {
+    "example": "Measuring cake ingredients with metric spoons during practice and US cups on wedding day without noticing the recipe labels changed.",
+    "what_analogy_does_not_preserve": "Baking skew shows up immediately in one cake, whereas live software pipelines can serve millions of subtly degraded predictions before anyone notices."
+  },
+  "concepts": [
+    {
+      "word": "path",
+      "meaning": "The sequence of code steps that turns raw events into numbers for the model."
+    },
+    {
+      "word": "match",
+      "meaning": "Confirming that live serving computes the exact same feature values as offline training for the same event."
+    }
+  ],
+  "relationships": [
+    "Duplicating preprocessing across offline and online codebases introduces silent numeric drift.",
+    "Sharing one versioned transform artifact and running parity replay tests prevents silent skew."
+  ],
+  "mechanism": [
+    "Package feature cleaning and scaling into a single versioned library or feature store.",
+    "Run the exact same artifact during batch training and online inference.",
+    "Log raw serving events and computed features, then replay them offline to verify zero parity drift."
+  ],
+  "boundary": "Zero code skew guarantees identical feature computation for a given input, but real-world distribution drift still occurs over time.",
+  "precise_terms": [
+    {
+      "term": "Training-serving skew",
+      "plain_anchor": "mismatch between how features are computed offline versus live"
+    },
+    {
+      "term": "Feature parity test",
+      "plain_anchor": "automated check confirming live logged features match offline replayed features"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/sources/cmu-mlip-s2026-home.html",
+    "source_sha256": "4d777127ebe99a696d09eeb3f997eb818d7aa5d35cda7b9a7d15b56ec94b931d",
+    "inspection_scope": "selected_sections_read",
+    "source_spans": [
+      "raw-material/sources/cmu-mlip-s2026-home.html: Automating and Testing ML Pipelines; Deploying a Model; Data Quality"
+    ],
+    "what_proof_does_not_establish": "Does not prevent external world drift when user behavior changes over time.",
+    "verification_script": "labs/lab01_training_serving_skew.py"
+  },
+  "challenge": "Our serving service returned zero HTTP 500 errors, so the pipeline must be fine. Models do not throw runtime errors on shifted units or wrong timezones; they silently emit wrong predictions.",
+  "transfer": {
+    "scenario": "A fraud model trained on Python-normalized timestamps (UTC) is deployed in a Java service that sends local server time, and accuracy drops 18% overnight with zero server exceptions.",
+    "question": "What caused the drop, and how do you prevent it permanently?"
+  },
+  "rubric": {
+    "strong": "Identifies training-serving skew from duplicated preprocessing and fixes it with a single shared transform artifact plus logged-feature parity tests.",
+    "partial": "Spots the timezone bug without proposing shared transforms or parity replay monitoring.",
+    "misconception": "Assumes zero HTTP 500 errors means the ML pipeline is healthy."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}
