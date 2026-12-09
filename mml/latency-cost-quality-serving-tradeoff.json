@@ -1,0 +1,96 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_concept:mlip-serving-tradeoffs",
+  "kind": "course_lecture",
+  "domain_id": "cmu-mlip-ai-engineering-concepts-research",
+  "title": "Why Production AI Engineering Optimizes Cost and Tail Latency Alongside Accuracy",
+  "question_and_purpose": "Why do production teams frequently ship a smaller, slightly less accurate model instead of the leaderboard winner?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "wait",
+    "bill",
+    "fast",
+    "good",
+    "budget"
+  ],
+  "layer_1_plain_answer": "In a live product, every user click has a strict wait limit and every call adds to the monthly bill. A giant model that is slightly better on a quiz can blow the wait budget and lose money. Routing easy queries to a fast, good model and saving the heavy model for hard cases hits all targets. For an offline overnight report where nobody waits, using the heavy model can still make sense.",
+  "why_ladder": {
+    "what_changed": "Production deployment benchmarks tail latency, dollars per thousand requests, and model quality jointly—using caching, routing, and distillation to meet service budgets.",
+    "why_it_helps": "A model that scores 1% higher offline but runs 10x slower or costs 20x more per call breaks user interaction loops and unit economics in live traffic.",
+    "why_that_matters": "Real products operate under strict human waiting budgets and unit-cost ceilings; exceeding them turns an accurate model into an unusable product.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "A gourmet chef who takes four hours to make a slightly tastier burger losing every hungry lunch customer to a clean kitchen that serves a great burger in five minutes.",
+    "disproof_test": "In an offline overnight batch job with zero interactive wait limit and tiny volume, trading 10x latency for +1% accuracy can be completely rational."
+  },
+  "familiar_situation": {
+    "example": "Using urgent courier delivery only for critical contracts while sending regular mail for routine flyers.",
+    "what_analogy_does_not_preserve": "Mail routing uses known document importance up front, whereas AI model routing must predict query difficulty cheaply before running the big model."
+  },
+  "concepts": [
+    {
+      "word": "wait",
+      "meaning": "How long a live user or downstream service has to pause for an answer."
+    },
+    {
+      "word": "bill",
+      "meaning": "The compute cost per thousand requests in production traffic."
+    },
+    {
+      "word": "fast",
+      "meaning": "A compact model that answers routine requests well inside the latency limit."
+    },
+    {
+      "word": "good",
+      "meaning": "Meeting the product's minimum quality bar on real user queries."
+    },
+    {
+      "word": "budget",
+      "meaning": "Hard ceilings on response time and unit cost that a live service cannot exceed."
+    }
+  ],
+  "relationships": [
+    "Escalating every query to a giant model breaches interactive wait and unit-cost budgets.",
+    "Cascaded routing trades a controlled escalation rate for simultaneous quality, latency, and cost compliance."
+  ],
+  "mechanism": [
+    "Score incoming query difficulty or confidence cheaply with a fast first-stage model.",
+    "Return the fast model's answer directly on confident routine queries.",
+    "Escalate only uncertain or hard queries to the heavy model while capping the escalation rate below the SLA crossover."
+  ],
+  "boundary": "If the router cannot separate easy from hard queries cheaply, or if too many queries escalate past the SLA crossover, cascaded serving fails.",
+  "precise_terms": [
+    {
+      "term": "Tail latency (p99)",
+      "plain_anchor": "the wait time experienced by the slowest 1% of live requests"
+    },
+    {
+      "term": "Cascaded model routing",
+      "plain_anchor": "handling easy requests with a fast model and escalating only hard ones within budget"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/sources/cmu-mlip-s2026-home.html",
+    "source_sha256": "4d777127ebe99a696d09eeb3f997eb818d7aa5d35cda7b9a7d15b56ec94b931d",
+    "inspection_scope": "selected_sections_read",
+    "source_spans": [
+      "raw-material/sources/cmu-mlip-s2026-home.html: Serving under load, latency, cost, and production tradeoffs"
+    ],
+    "what_proof_does_not_establish": "Covers production serving economics from CMU MLiP Spring 2026; exact router thresholds depend on workload difficulty mix.",
+    "verification_script": "labs/lab05_latency_cost_quality_serving_tradeoff.py"
+  },
+  "challenge": "Objection: Why not just run the highest-accuracy model for every user? Check: In labs/lab05_latency_cost_quality_serving_tradeoff.py, running the giant model on 100% of queries hits 925 ms latency and $2.55/1k cost, whereas routing 20%-25% of hard queries meets all budgets (0.931-0.936 accuracy, 205-250 ms, $0.55-$0.675/1k) before breaching SLA at 30% escalation.",
+  "transfer": {
+    "scenario": "An e-commerce search autocomplete upgrades from a 20 ms model to a 900 ms LLM that improves offline relevance by 2%, and conversion drops 12%.",
+    "question": "Why did conversion drop despite higher offline relevance, and how should the team redesign serving?"
+  },
+  "rubric": {
+    "strong": "Identifies the interactive latency budget violation and proposes caching, distilled fast models, or tiered routing evaluated on end-to-end product outcomes.",
+    "partial": "Notes 900 ms is too slow without proposing multi-objective serving tradeoffs or tiered routing.",
+    "misconception": "Assumes maximizing offline accuracy always maximizes real-world product value."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

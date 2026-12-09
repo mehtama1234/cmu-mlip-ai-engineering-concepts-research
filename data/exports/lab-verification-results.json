@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-09T16:17:40+00:00",
-  "lab_count": 4,
+  "generated_at": "2026-12-09T16:30:27+00:00",
+  "lab_count": 6,
   "labs": [
     {
       "lab_id": "lab01_training_serving_skew",
@@ -48,6 +48,190 @@
         "safe_fallbacks_triggered": 295
       },
       "summary": "Even a 97%-accurate model emits ~300 destructive queries per 10k requests; deterministic allowlist blocks 100% of them."
+    },
+    {
+      "lab_id": "lab05_latency_cost_quality_serving_tradeoff",
+      "topic": "Latency, Cost, and Quality Serving Tradeoff",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "small_only_accuracy": 0.822,
+        "giant_only_p99_ms": 925.0,
+        "giant_only_cost_per_1k": 2.55,
+        "quality_pass_min_escalation": 0.2,
+        "sla_breach_crossover_escalation": 0.3,
+        "feasible_router_points": 2,
+        "sweep": [
+          {
+            "escalation_rate": 0.0,
+            "accuracy": 0.822,
+            "mean_latency_ms": 25.0,
+            "p99_latency_ms": 25.0,
+            "cost_per_1k": 0.05,
+            "meets_sla_and_quality": false
+          },
+          {
+            "escalation_rate": 0.1,
+            "accuracy": 0.882,
+            "mean_latency_ms": 115.0,
+            "p99_latency_ms": 925.0,
+            "cost_per_1k": 0.3,
+            "meets_sla_and_quality": false
+          },
+          {
+            "escalation_rate": 0.2,
+            "accuracy": 0.931,
+            "mean_latency_ms": 205.0,
+            "p99_latency_ms": 925.0,
+            "cost_per_1k": 0.55,
+            "meets_sla_and_quality": true
+          },
+          {
+            "escalation_rate": 0.25,
+            "accuracy": 0.936,
+            "mean_latency_ms": 250.0,
+            "p99_latency_ms": 925.0,
+            "cost_per_1k": 0.675,
+            "meets_sla_and_quality": true
+          },
+          {
+            "escalation_rate": 0.3,
+            "accuracy": 0.934,
+            "mean_latency_ms": 295.0,
+            "p99_latency_ms": 925.0,
+            "cost_per_1k": 0.8,
+            "meets_sla_and_quality": false
+          },
+          {
+            "escalation_rate": 0.4,
+            "accuracy": 0.946,
+            "mean_latency_ms": 385.0,
+            "p99_latency_ms": 925.0,
+            "cost_per_1k": 1.05,
+            "meets_sla_and_quality": false
+          },
+          {
+            "escalation_rate": 0.6,
+            "accuracy": 0.941,
+            "mean_latency_ms": 565.0,
+            "p99_latency_ms": 925.0,
+            "cost_per_1k": 1.55,
+            "meets_sla_and_quality": false
+          },
+          {
+            "escalation_rate": 0.8,
+            "accuracy": 0.96,
+            "mean_latency_ms": 745.0,
+            "p99_latency_ms": 925.0,
+            "cost_per_1k": 2.05,
+            "meets_sla_and_quality": false
+          },
+          {
+            "escalation_rate": 1.0,
+            "accuracy": 0.971,
+            "mean_latency_ms": 925.0,
+            "p99_latency_ms": 925.0,
+            "cost_per_1k": 2.55,
+            "meets_sla_and_quality": false
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "lab_id": "lab06_sliced_evaluation_and_fairness",
+      "topic": "Sliced Evaluation and Fairness",
+      "fundamental_limit": "sample_support",
+      "metrics": {
+        "majority_slice_accuracy": 0.98,
+        "minority_slice_accuracy": 0.55,
+        "global_accuracy_at_5pct_minority": 0.9585,
+        "global_gate_visibility_crossover_share": 0.07,
+        "ci_half_width_n5": 0.4361,
+        "ci_half_width_n200": 0.0689,
+        "share_sweep": [
+          {
+            "minority_share": 0.01,
+            "global_accuracy": 0.9757,
+            "minority_slice_accuracy": 0.55,
+            "passes_95pct_global_gate": true
+          },
+          {
+            "minority_share": 0.03,
+            "global_accuracy": 0.9671,
+            "minority_slice_accuracy": 0.55,
+            "passes_95pct_global_gate": true
+          },
+          {
+            "minority_share": 0.05,
+            "global_accuracy": 0.9585,
+            "minority_slice_accuracy": 0.55,
+            "passes_95pct_global_gate": true
+          },
+          {
+            "minority_share": 0.07,
+            "global_accuracy": 0.9499,
+            "minority_slice_accuracy": 0.55,
+            "passes_95pct_global_gate": false
+          },
+          {
+            "minority_share": 0.1,
+            "global_accuracy": 0.937,
+            "minority_slice_accuracy": 0.55,
+            "passes_95pct_global_gate": false
+          },
+          {
+            "minority_share": 0.15,
+            "global_accuracy": 0.9155,
+            "minority_slice_accuracy": 0.55,
+            "passes_95pct_global_gate": false
+          },
+          {
+            "minority_share": 0.25,
+            "global_accuracy": 0.8725,
+            "minority_slice_accuracy": 0.55,
+            "passes_95pct_global_gate": false
+          },
+          {
+            "minority_share": 0.5,
+            "global_accuracy": 0.765,
+            "minority_slice_accuracy": 0.55,
+            "passes_95pct_global_gate": false
+          }
+        ],
+        "sample_size_sweep": [
+          {
+            "slice_sample_size": 5,
+            "ci_95_half_width": 0.4361,
+            "reliable_below_10pct_margin": false
+          },
+          {
+            "slice_sample_size": 10,
+            "ci_95_half_width": 0.3083,
+            "reliable_below_10pct_margin": false
+          },
+          {
+            "slice_sample_size": 25,
+            "ci_95_half_width": 0.195,
+            "reliable_below_10pct_margin": false
+          },
+          {
+            "slice_sample_size": 50,
+            "ci_95_half_width": 0.1379,
+            "reliable_below_10pct_margin": false
+          },
+          {
+            "slice_sample_size": 100,
+            "ci_95_half_width": 0.0975,
+            "reliable_below_10pct_margin": true
+          },
+          {
+            "slice_sample_size": 200,
+            "ci_95_half_width": 0.0689,
+            "reliable_below_10pct_margin": true
+          }
+        ]
+      },
+      "passed": true
     }
   ]
 }
