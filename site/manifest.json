@@ -1,14 +1,24 @@
 {
   "files": {
-    "earlier-index.html": "0fb921e4f3321fba7c0492d7bca208b5a386fb3a6c86f65613caee61e24f0302",
-    "earlier-sources.html": "937c4c7626f45aa3a46c7bbb27b4bdb3d4ea09d315d4672265dc8772ec42b1f7",
-    "experiments.html": "7b2647744788c9389d2d568fd36e6a53f1e701fae4718e5bba07ba8f8572d44e",
-    "packet-concept-and-data-drift-monitoring.html": "a460b3a0003f63af15a9dc3b5110522576a282d89db9f0cee9245ce35c722406",
-    "packet-feedback-loops-and-selection-bias.html": "48125761cf720a5570246000746ccb44d938973996f0a51dae6fbe3f662b02be",
-    "packet-latency-cost-quality-serving-tradeoff.html": "fb444774be200e3e919f468515b53b84684db89d7be7ff1c865187fea4fd6c73",
-    "packet-sliced-evaluation-and-fairness.html": "c59df73c7958980253556679d78095dcc40a698f425f63fb47dd90ee830322d5",
-    "packet-system-level-guardrails-around-unreliable-models.html": "be2ffd19744b45ee0cb61168fa49d228083290e482ef996ae432ddd2f2657183",
-    "packet-training-serving-skew.html": "77fe6b102b2b04a2bc89b8abb5d3fab4efdb0b044a613f42db56d2f4bf2de0d3",
-    "reader.css": "8f93542a2dbec9e5918fa3e70fadcbccf3dc567144299d2aa50d0d5a3fdb962f"
+    "earlier-index.html": "2e1ae31b1e2a046f178eaaae96ea8a241f82b35bbb01ebc1d9b4c6fcfa960c1c",
+    "earlier-sources.html": "cc128c893cd47e28409800a35465e734803100a5d9e4690c170083a1f7eb6d66",
+    "experiments.html": "c0e30fa6e4aab28903492781c5c5899cd10d93e672a4069abf179ce23b06fe66",
+    "index.html": "0be8b62ed07679f50dd61936cb27ca0690400532cdd4956abc18bd190c0a762c",
+    "learn.html": "9c1f3a1caa7c46e7712122df24f300a1aba322f46da323763a1b83be01e5a27f",
+    "packet-concept-and-data-drift-monitoring.html": "e7616d21e45463dfab455bda0818dcba95535c4b6bfa4e5785218444cd855c94",
+    "packet-feedback-loops-and-selection-bias.html": "bd5ba73e9a03e81897e6181509d237c02bcf8cee91202b05e8d3e7dd5a063ce7",
+    "packet-latency-cost-quality-serving-tradeoff.html": "4e309363f760d3e6649008cc26eda16678224ad3bde9fa06bf33a86095647e7b",
+    "packet-sliced-evaluation-and-fairness.html": "ecc879442b5fa666c449f33ce91ab05a42d450c3be92979ba4ff661169b4793e",
+    "packet-system-level-guardrails-around-unreliable-models.html": "3489baa1a8bfb517c967d35990ce1d22ca967aa09a20e969e4ef94237231cc25",
+    "packet-training-serving-skew.html": "227e7972a9975e85f686bf91645aeef96abb3f0a12777df9d9db8ee0cad0c12d",
+    "reader.css": "fdba59f5e62350ceea0e86e1e8ba8f24c681e04fae250b33034db669bc95c710",
+    "site.json": "5be3941ab6882689ec3be4c5b97f55ef602b5bfd02d4c09ed4aeacd6c69d3f28",
+    "sources.html": "c0ad0f636b01ba5b0fb301b5da443da7539105e5778fcea6c0fbbf44b62abcc2",
+    "unit-1.html": "f6169baf9cf37c0f25eb690e4ce8bf3a58bbb48baef22d76605aad6d81c66fb7",
+    "unit-2.html": "1294d660723d35fe2071cddadea8decbc57e39b3298209f45b36fd4a24393fb6",
+    "unit-3.html": "ebe6ea5f302f8d69d47219d2d06ce11c70de6178bb08a39ad851e0e9b35e13fc",
+    "unit-4.html": "74a1c9019567c71a7a8e24cc801c78318f89d3ce841e717a6a45fc217e4cd44e",
+    "unit-5.html": "1c867aa4cb97f2520fc56cc8d73d8d169d244a3624317945068a4fa4042bd25f",
+    "unit-6.html": "12dbc0f9056d89118b67e9e3ec5cf861d61e52dfde39ddde785dbe518b610a04"
   }
 }

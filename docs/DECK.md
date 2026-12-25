@@ -12,7 +12,7 @@ Core Thesis · Slide 01
 
 ## Why Do Models That Score Near 100% Offline Break Quietly After Launch?
 
-A trained model only maps numbers to guesses; production engineering is the surrounding system that keeps inputs consistent, bounds mistakes, watches live drift, and fits human wait and cost budgets across 6 core mechanisms in CMU MLiP Spring 2026.
+A trained model only maps numbers to guesses; production engineering is the surrounding system that keeps inputs consistent, bounds mistakes, watches live drift, and fits human wait and cost budgets in CMU MLiP Spring 2026.
 
 - **Silent Input Drift & Skew:** Duplicate live feature code drops accuracy from `1.0` to `0.196` with zero software errors (`lab01`), while live drift drops accuracy to `0.64` even when offline tests say `1.0` (`lab02`).
 - **Inevitable Errors & Blind Spots:** Even a `97%` accurate SQL model emits `295` destructive queries per `10,000` requests (`lab04`), and closed-loop filtering observes `0` samples from a blocked subgroup (`lab03`).

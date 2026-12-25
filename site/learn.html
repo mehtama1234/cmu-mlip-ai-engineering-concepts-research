@@ -78,7 +78,7 @@ code,pre,.mono,.eyebrow{font-family:'JetBrains Mono',ui-monospace,monospace}
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">cmu-mlip-ai-engineering-concepts-research<small>Signal-Desk OS · First-Principles Active Learning Workbench</small></div>
+  <div class="brand">CMU MLIP: AI Engineering in Production<small>First-Principles Active Learning Workbench</small></div>
   <div class="themes" role="group" aria-label="Color theme">
     <button type="button" data-set-theme="research-dark" aria-pressed="true">Dark</button>
     <button type="button" data-set-theme="research" aria-pressed="false">Paper</button>
@@ -141,7 +141,7 @@ function updateMasteryUI() {
   const graded = Object.keys(mastery).length;
   document.getElementById("mastery-bar").style.width = Math.round((strong / total) * 100) + "%";
   document.getElementById("summary-line").textContent =
-    `${DATA.packets.length} validated MML packets · ${DATA.labs.length} Zero-GPU labs · ${strong} strong / ${graded} self-graded`;
+    `Production ML mechanisms, transfer puzzles, and verified simulations · ${strong} strong / ${graded} self-graded`;
 }
 
 function renderLimitPills() {

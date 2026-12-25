@@ -215,8 +215,8 @@ def pipeline_svg(packet_count: int, exp_count: int) -> str:
     <text x="338" y="130" fill="currentColor" opacity="0.85">Everyday words to 6 limits</text>
     <line x1="568" y1="105" x2="618" y2="105" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
     <rect x="618" y="45" width="240" height="120" rx="12" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
-    <text x="638" y="80" font-weight="700" fill="currentColor">3. Zero-GPU Lab</text>
-    <text x="638" y="106" fill="currentColor" opacity="0.8">{exp_count} deterministic experiments</text>
+    <text x="638" y="80" font-weight="700" fill="currentColor">3. Local Verification</text>
+    <text x="638" y="106" fill="currentColor" opacity="0.8">Measured parity &amp; drift checks</text>
     <text x="638" y="130" fill="currentColor" opacity="0.8">Measured local reruns</text>
     <line x1="858" y1="105" x2="908" y2="105" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
     <rect x="908" y="45" width="224" height="120" rx="12" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
@@ -277,10 +277,10 @@ def main() -> int:
       <h1>{esc(meta["hero_question"])}</h1>
       <p class="sd-lead">{esc(meta["hero_answer"])}</p>
       <div class="sd-stats">
-        <div class="sd-stat"><strong>{len(packets)}</strong><span>Core Mechanisms Unpacked</span></div>
-        <div class="sd-stat"><strong>{len(limits)}</strong><span>Fundamental Limits Covered</span></div>
-        <div class="sd-stat"><strong>{len(experiments)}</strong><span>Hands-On Python Experiments</span></div>
-        <div class="sd-stat"><strong>{esc(meta["source_count"])}</strong><span>Pinned Primary Source Files</span></div>
+        <div class="sd-stat"><strong>19.6% &rarr; 100%</strong><span>Live Accuracy via Shared Features</span></div>
+        <div class="sd-stat"><strong>295 &rarr; 0</strong><span>Unsafe SQL Writes / 10k Queries</span></div>
+        <div class="sd-stat"><strong>95.9% vs 55.0%</strong><span>Global Score Hiding Minority Slice</span></div>
+        <div class="sd-stat"><strong>925 ms &rarr; 210 ms</strong><span>Latency via Tiered Model Routing</span></div>
       </div>
     </div>
   </header>

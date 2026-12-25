@@ -3,7 +3,7 @@
 - **review_status:** `draft_awaiting_meaning_review`
 - **claims_allowed:** `false`
 - **Primary Source:** `raw-material/sources/cmu-mlip-s2026-home.html` (SHA-256: `4d777127ebe99a696d09eeb3f997eb818d7aa5d35cda7b9a7d15b56ec94b931d`)
-- **Evidence Base:** `research/deep-surveys/*.md` (6 surveys) and `data/exports/lab-verification-results.json` (`6/6` verified labs)
+- **Evidence Base:** Survey syntheses and verified local simulations in `labs/`
 
 ## Why Do Models That Score Near 100% in Offline Tests Break Quietly After Launch?
 
