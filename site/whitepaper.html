@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>High Offline Accuracy Fails in Live Service Without System Guards — CMU MLiP Whitepaper</title>
+  <style>
+  @font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Fraunces';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');
+  }
+
+    :root {
+      --bg: #f4ede1;
+      --surface: #fbf8f2;
+      --surface-alt: #ece4d5;
+      --line: #dccfba;
+      --ink: #211a16;
+      --muted: #54493f;
+      --line-strong: #8f7d69;
+      --espresso: #3a2e26;
+      --sand: #e3b98f;
+      --accent: #9b4019;
+      --rust: #9b4019;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body: 'Inter Tight', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --bg-paper: var(--bg);
+      --bg-surface: var(--surface-alt);
+      --bg-card: var(--surface);
+      --ink-primary: var(--ink);
+      --ink-heading: var(--espresso);
+      --ink-muted: var(--muted);
+      --accent-copper: var(--accent);
+      --accent-stone: var(--line-strong);
+      --border-warm: var(--line);
+      --border-strong: var(--line-strong);
+      --font-serif: var(--font-display);
+      --font-sans: var(--font-body);
+    }
+    h1 em, h2 em, h3 em { font-style: italic; color: #9b4019; }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(244, 237, 225, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-warm);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .topbar-brand {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-print {
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #f4ede1;
+      background-color: var(--ink-heading);
+      border: 1px solid var(--ink-heading);
+      padding: 0.42rem 0.9rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .btn-print:hover { background-color: var(--accent-copper); border-color: var(--accent-copper); }
+
+    .btn-link {
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--ink-heading);
+      text-decoration: none;
+      padding: 0.4rem 0.75rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--bg-surface);
+    }
+    .btn-link:hover { border-color: var(--accent-copper); color: var(--accent-copper); }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.75rem 5rem;
+    }
+
+    .hero {
+      border-bottom: 2px solid var(--ink-heading);
+      padding-bottom: 2rem;
+      margin-bottom: 2.25rem;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-copper);
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 4vw, 3rem);
+      line-height: 1.12;
+      font-weight: 700;
+      color: var(--ink-heading);
+      margin: 0 0 1rem 0;
+      letter-spacing: -0.015em;
+    }
+
+    .subtitle {
+      font-family: var(--font-serif);
+      font-size: 1.22rem;
+      line-height: 1.48;
+      color: var(--ink-muted);
+      margin: 0 0 1.4rem 0;
+      max-width: 780px;
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-warm);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+    }
+    .meta-strip strong { color: var(--ink-heading); }
+
+    .abstract-box {
+      background: var(--bg-surface);
+      border-left: 4px solid var(--accent-copper);
+      padding: 1.25rem 1.5rem;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 2.25rem;
+    }
+    .abstract-box h2 {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      color: var(--ink-heading);
+      margin: 0 0 0.6rem 0;
+      border: none;
+      padding: 0;
+    }
+    .abstract-box p { margin: 0; font-size: 0.98rem; color: var(--ink-primary); }
+
+    .toc {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 2.75rem;
+    }
+    .toc-title {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin: 0 0 0.75rem 0;
+      font-weight: 600;
+    }
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.45rem 1.5rem;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.9rem;
+    }
+    .toc-grid a {
+      color: var(--ink-heading);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+    .toc-grid a:hover { color: var(--accent-copper); border-bottom-color: var(--accent-copper); }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: 1.78rem;
+      line-height: 1.22;
+      color: var(--ink-heading);
+      margin: 3rem 0 1rem 0;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    h3 {
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      line-height: 1.28;
+      color: var(--ink-heading);
+      margin: 2rem 0 0.65rem 0;
+    }
+
+    p { margin: 0 0 1rem 0; }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--bg-surface);
+      padding: 0.12em 0.36em;
+      border-radius: 4px;
+      color: var(--ink-heading);
+      border: 1px solid var(--border-warm);
+    }
+
+    .limit-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: #f4ede1;
+      color: var(--accent-copper);
+      border: 1px solid #8f7d69;
+      vertical-align: middle;
+      margin-left: 0.35rem;
+    }
+    .limit-badge.stone {
+      background: #ece4d5;
+      color: var(--ink-muted);
+      border-color: #8f7d69;
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 0.85rem;
+      margin: 1.25rem 0 1.75rem;
+    }
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-top: 3px solid var(--accent-copper);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+    }
+    .metric-card.stone { border-top-color: var(--accent-stone); }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--ink-heading);
+      line-height: 1.2;
+    }
+    .metric-label {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-top: 0.25rem;
+    }
+
+    figure.visual-block {
+      margin: 1.75rem 0 2.25rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(33, 26, 22, 0.04);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .visual-header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-warm);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .visual-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent-copper);
+    }
+
+    .visual-title {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--ink-heading);
+      margin: 0;
+    }
+
+    .visual-media {
+      padding: 1rem 1.25rem 0.75rem;
+      background: #fbf8f2;
+      text-align: center;
+    }
+
+    .visual-media svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    figcaption.callout-panel {
+      padding: 1rem 1.25rem 1.25rem;
+      background: var(--bg-paper);
+      border-top: 1px solid var(--border-warm);
+    }
+
+    .callout-lead {
+      font-size: 0.92rem;
+      color: var(--ink-heading);
+      font-weight: 600;
+      margin-bottom: 0.65rem;
+    }
+
+    .callout-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.6rem 1.15rem;
+    }
+
+    .callout-list li {
+      font-size: 0.87rem;
+      line-height: 1.5;
+      color: var(--ink-primary);
+      display: flex;
+      gap: 0.55rem;
+      align-items: flex-start;
+    }
+
+    .num-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.35rem;
+      height: 1.35rem;
+      border-radius: 50%;
+      background: var(--accent-copper);
+      color: #f4ede1;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-top: 0.1rem;
+    }
+    .num-pill.stone { background: var(--accent-stone); }
+
+    .causal-note {
+      background: #f4ede1;
+      border-left: 3px solid var(--accent-stone);
+      padding: 0.85rem 1.1rem;
+      border-radius: 0 6px 6px 0;
+      margin: 1rem 0 1.5rem;
+      font-size: 0.93rem;
+      break-inside: avoid;
+    }
+    .causal-note strong { color: var(--espresso); }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1.5rem 0 2.5rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--bg-card);
+      break-inside: avoid;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th {
+      background: var(--bg-surface);
+      color: var(--ink-heading);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: left;
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    td {
+      padding: 0.65rem 0.9rem;
+      border-bottom: 1px solid var(--border-warm);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    footer {
+      margin-top: 3.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    @media print {
+      @page {
+        size: letter;
+        margin: 0.6in 0.65in;
+      }
+      * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      html { font-size: 10.5pt; background: #fbf8f2; }
+      body { background: #fbf8f2; }
+      .topbar { display: none !important; }
+      .container { max-width: 100%; padding: 0; }
+      figure.visual-block, .metric-row, .causal-note, .abstract-box, .toc, .table-wrap {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      h2, h3 {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      .visual-block { box-shadow: none; border-color: #8f7d69; }
+      a { color: var(--ink-heading); text-decoration: none; }
+    }
+
+    .sd-ico { flex-shrink: 0; vertical-align: middle; }
+    h2.with-ico, h3.with-ico { display: inline-flex; align-items: center; gap: 9px; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-brand">CMU MLiP Monograph &middot; AI Engineering in Production</div>
+    <div class="topbar-actions">
+      <a class="btn-link" href="index.html">Course Portal</a>
+      <a class="btn-link" href="deck.html">9-Slide Deck</a>
+      <a class="btn-link" href="learn.html">Study Workbench</a>
+      <button type="button" class="btn-print" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="kicker">First-Principles Systems Whitepaper &middot; CMU MLiP Spring 2026</div>
+      <h1>High Offline Accuracy Fails in Live Service Without <em>System Guards</em></h1>
+      <p class="subtitle">
+        Why a model scoring 100% on a static test file drops to 19.6% on day one, hides 45% error on a 5% user slice, or executes 295 destructive queries per 10,000 requests—and the six engineering guards that stop each failure.
+      </p>
+      <div class="meta-strip">
+        <span><strong>Primary Source:</strong> <code>cmu-mlip-s2026-home.html</code> (SHA-256: <code>4d777127ebe99a69...</code>)</span>
+        <span><strong>Verification:</strong> 6 / 6 Zero-GPU Labs Passed (<code>labs/run_all_labs.py</code>)</span>
+        <span><strong>Review Gate:</strong> <code>draft_awaiting_meaning_review (claims_allowed: false)</code></span>
+      </div>
+    </section>
+
+    <section class="abstract-box">
+      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke="#3a2e26"/></svg><span>Why Do Models That Score Near 100% in Offline Tests Break Quietly After Launch?</span></h2>
+      <p>
+        A <strong>trained model</strong> is a statistical function that turns input numbers into guesses based on patterns seen in past data. <strong>Production machine learning engineering</strong> is the surrounding software that prepares inputs, serves guesses under tight time and cost budgets, checks outputs for safety, watches for changing data, and collects honest feedback for the next update. A model that scores <code>100%</code> on a static test file can still drop to <code>19.6%</code> accuracy on day one if live code computes inputs differently, miss <code>45%</code> errors on a <code>5%</code> user slice hidden inside a <code>95.85%</code> global score, or cause <code>295</code> destructive database writes per <code>10,000</code> requests at <code>97%</code> accuracy. Every design choice in CMU MLiP Spring 2026 answers one of five physical or data limits: <strong>missing or mismatched input meaning</strong> (<code>information</code>), <strong>frozen past samples no longer covering live users</strong> (<code>sample_support</code>), <strong>closed-loop choices hiding their own mistakes</strong> (<code>feedback_or_delay</code>), <strong>human waiting-time and cost ceilings</strong> (<code>waiting_or_movement</code>), and <strong>probabilistic error rates that never reach zero</strong> (<code>boundary_constraint</code>).
+      </p>
+    </section>
+
+    <section class="abstract-box" style="border-left-color: var(--accent-stone);">
+      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8f7d69" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Four Production Realities That Govern Every Live System</span></h2>
+      <p>Every mechanism in this paper traces back to four engineering constraints:</p>
+      <ul style="margin: 0.5rem 0 0 1.25rem; padding: 0;">
+        <li><strong>Models Never Raise Input-Meaning Errors:</strong> If live code shifts a unit or timezone, the model still runs without crashing and outputs confident wrong answers.</li>
+        <li><strong>Static Test Sets Freeze the Past:</strong> Historical test files cannot warn when live users, prices, or rules shift after launch, nor can one global average reveal failures inside small user groups.</li>
+        <li><strong>Live Decisions Shape Future Training Data:</strong> When a model blocks an applicant or hides an item, the system never observes what would have happened, locking in early mistakes.</li>
+        <li><strong>Probabilistic Models Always Have a Non-Zero Error Rate:</strong> Even <code>97%</code> or <code>99%</code> accuracy leaves hundreds of failures per <code>10,000</code> requests, requiring hard code boundaries and fast/cheap routing to meet service budgets.</li>
+      </ul>
+    </section>
+
+    <div class="metric-row">
+      <div class="metric-card">
+        <div class="metric-val">19.6% &rarr; 100.0%</div>
+        <div class="metric-label">Live accuracy restored via shared feature transform (<code>lab01</code>)</div>
+      </div>
+      <div class="metric-card stone">
+        <div class="metric-val">295 &rarr; 0</div>
+        <div class="metric-label">Destructive SQL writes blocked per 10,000 requests (<code>lab04</code>)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val">20% &ndash; 25%</div>
+        <div class="metric-label">Feasible router escalation meeting SLA &amp; cost (<code>lab05</code>)</div>
+      </div>
+      <div class="metric-card stone">
+        <div class="metric-val">7% Share</div>
+        <div class="metric-label">Minority slice visibility crossover on 0.95 gate (<code>lab06</code>)</div>
+      </div>
+    </div>
+
+    <nav class="toc">
+      <div class="toc-title">Causal Roadmap: Six Production Failure Modes and Verified Guards</div>
+      <ol class="toc-grid">
+        <li><a href="#sec-1">1. Shared Feature Code Stops Silent Accuracy Collapse (19.6% &rarr; 100.0%)</a></li>
+        <li><a href="#sec-2">2. Live Input and Outcome Telemetry Catches Drift Missed by Static Tests</a></li>
+        <li><a href="#sec-3">3. Small Random Holdouts Break Closed-Loop Selection Blind Spots</a></li>
+        <li><a href="#sec-4">4. Deterministic Wrappers Contain Inevitable Model Mistakes (295 &rarr; 0)</a></li>
+        <li><a href="#sec-5">5. Cascaded Routing Balances Wait Time, Cost, and Quality Budgets</a></li>
+        <li><a href="#sec-6">6. Sliced Evaluation Exposes Subgroup Failures Hidden by Global Averages</a></li>
+        <li><a href="#sec-matrix">7. Production Guard Verification Ledger (Labs 01&ndash;06)</a></li>
+      </ol>
+    </nav>
+
+    <!-- SECTION 1 -->
+    <section id="sec-1">
+      <h2>1. Shared Feature Code Stops Silent Accuracy Collapse (19.6% &rarr; 100.0%) <span class="limit-badge">information</span></h2>
+      <p>
+        In many teams, data scientists compute features in batch Python or SQL scripts during offline training, while backend engineers rewrite those same steps in fast Java, Go, or C++ services for live serving. When those two code paths drift on missing-value defaults, timezone rounding, or unit conversions, the live model receives inputs it never saw during training.
+      </p>
+      <p>
+        In <code>labs/lab01_training_serving_skew.py</code> (<code>500</code> simulated events), a duplicated live preprocessing path with a timezone/unit mismatch drops live accuracy from <code>1.0</code> (<code>100.0%</code>) down to <code>0.196</code> (<code>19.6%</code>) while throwing <strong>zero</strong> runtime or HTTP exceptions. Using a shared, versioned feature transformation and point-in-time joins across offline training and live serving catches all <code>500</code> parity mismatches and restores <code>1.0</code> (<code>100.0%</code>) accuracy.
+      </p>
+
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag">Figure 1 &middot; Lab 01 &middot; information</span>
+          <span class="visual-title">Duplicated Preprocessing Silently Drops Live Accuracy to 19.6% With Zero Exceptions</span>
+        </div>
+        <div class="visual-media">
+          <svg viewBox="0 0 860 250" role="img" aria-label="2.5D isometric diagram comparing training plate and duplicated serving plate producing skewed features with zero runtime errors.">
+            <defs>
+              <marker id="arrM1" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 z" fill="#9b4019"/>
+              </marker>
+            </defs>
+            <!-- Left plate: Training -->
+            <polygon points="45,165 205,235 365,165 205,95" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5"/>
+            <polygon points="45,165 205,235 205,245 45,175" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5"/>
+            <polygon points="365,165 205,235 205,245 365,175" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5"/>
+            <rect x="135" y="128" width="140" height="32" fill="#ebe3d6" stroke="#211a16" rx="4"/>
+            <text x="205" y="148" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" fill="#211a16">Offline Python/SQL</text>
+            <text x="205" y="40" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14.5" font-weight="700" fill="#211a16">Training Feature Path</text>
+            <text x="205" y="60" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" fill="#211a16" font-weight="600">100.0% accuracy &middot; Taught scale</text>
+
+            <!-- Wire between plates -->
+            <line x1="375" y1="160" x2="475" y2="160" stroke="#9b4019" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrM1)"/>
+            <text x="425" y="146" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#9b4019" font-weight="600">Same raw event</text>
+
+            <!-- Right plate: Skewed Serving -->
+            <polygon points="495,165 655,235 815,165 655,95" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5"/>
+            <polygon points="495,165 655,235 655,245 495,175" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5"/>
+            <polygon points="815,165 655,235 655,245 815,175" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5"/>
+            <rect x="585" y="128" width="140" height="32" fill="#e3b98f" stroke="#9b4019" stroke-width="1.5" rx="4"/>
+            <text x="655" y="148" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" fill="#9b4019">Skewed Live Service</text>
+            <text x="655" y="40" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14.5" font-weight="700" fill="#211a16">Duplicated Live Path</text>
+            <text x="655" y="60" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" fill="#9b4019" font-weight="700">19.6% accuracy &middot; 0 exceptions</text>
+            <text x="655" y="198" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11" fill="#54493f">Shared transform catches all 500 mismatches &rarr; 100.0%</text>
+          </svg>
+        </div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">Disproof Test: Replay logged raw live inputs through the offline training pipeline; any feature difference exposes active skew.</div>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="sec-2">
+      <h2>2. Live Input and Outcome Telemetry Catches Drift Missed by Static Tests <span class="limit-badge stone">sample_support</span></h2>
+      <p>
+        Pre-launch testing measures accuracy on a fixed historical snapshot. Once the model serves live users, populations, habits, and outside rules shift continuously, leaving past test coverage behind.
+      </p>
+      <p>
+        In <code>labs/lab02_concept_and_data_drift_monitoring.py</code>, static offline test accuracy stays at <code>1.0</code> (<code>100.0%</code>), giving zero pre-launch warning. Under live data and rule drift, accuracy drops to <code>0.64</code> (<code>64.0%</code>) while the input mean shifts by <code>0.327</code>. Tracking incoming feature shifts alongside delayed ground-truth outcomes triggers an early drift alert (<code>drift_alert_triggered: true</code>) before bad predictions compound.
+      </p>
+      <div class="causal-note">
+        <strong>Scope &amp; Disproof Test:</strong> Input-shift alerts alone can fire on harmless seasonal swings, so input checks must be paired with delayed outcome checks. If input distributions and input-to-outcome rules never change, a one-time offline test remains valid indefinitely.
+      </div>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section id="sec-3">
+      <h2>3. Small Random Holdouts Break Closed-Loop Selection Blind Spots <span class="limit-badge stone">feedback_or_delay</span></h2>
+      <p>
+        When a model acts as a gatekeeper—approving loans, ranking items, or screening applicants—the system records outcomes only for the options the model allowed. Retraining solely on those logged outcomes hides every rejected group, turning an early mistake into a permanent blind spot.
+      </p>
+      <p>
+        In <code>labs/lab03_feedback_loops_and_selection_bias.py</code>, a closed-loop system without exploration observes <code>0</code> samples from a wrongly blocked subgroup B (<code>closed_loop_subgroup_b_observed: 0</code>), so the model never learns that subgroup B is profitable. Adding a <code>10%</code> randomized exploration holdout observes <code>57</code> subgroup B samples and recovers an estimated positive rate of <code>0.789</code> (<code>78.9%</code>).
+      </p>
+
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag">Figure 2 &middot; Lab 03 &middot; feedback_or_delay</span>
+          <span class="visual-title">10% Exploration Holdout Recovers Blocked Subgroup B (0 &rarr; 57 Observed, 78.9% Rate)</span>
+        </div>
+        <div class="visual-media">
+          <svg viewBox="0 0 860 220" role="img" aria-label="2.5D isometric gatekeeper diagram showing blocked subgroup B trapped in a closed loop vs a 10% rust exploration bypass revealing 57 samples at 78.9% positive rate.">
+            <polygon points="40,150 430,205 820,150 430,95" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4"/>
+            <polygon points="40,150 430,205 430,213 40,158" fill="#ebe3d6" stroke="#211a16" stroke-width="1.4"/>
+            <polygon points="820,150 430,205 430,213 820,158" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4"/>
+            <!-- Main gate -->
+            <rect x="260" y="108" width="90" height="36" fill="#ebe3d6" stroke="#211a16" rx="4"/>
+            <text x="305" y="130" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" fill="#211a16">Gatekeeper</text>
+            <!-- Blocked pen -->
+            <rect x="255" y="156" width="110" height="28" fill="#ddd3c4" stroke="#211a16" stroke-dasharray="4,3" rx="3"/>
+            <text x="310" y="174" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#54493f">Blocked B: 0 obs</text>
+            <!-- Rust 10% bypass -->
+            <path d="M 365 170 L 530 150" stroke="#9b4019" stroke-width="2.2"/>
+            <rect x="530" y="122" width="205" height="44" fill="#e3b98f" stroke="#9b4019" stroke-width="1.5" rx="4"/>
+            <text x="632" y="140" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700" fill="#9b4019">10% Exploration Slice</text>
+            <text x="632" y="156" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700" fill="#211a16">57 obs &rarr; 0.789 positive</text>
+            <text x="430" y="36" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14.5" font-weight="700" fill="#211a16">Breaking Selection Blind Spots With Bounded Exploration</text>
+            <text x="430" y="56" text-anchor="middle" font-family="Inter Tight,sans-serif" font-size="11.5" fill="#54493f">High-stakes settings (lending, hiring, healthcare) must tightly bound or externally audit exploration</text>
+          </svg>
+        </div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">Reserving a small randomized slice immediately tests whether rejected groups actually perform well.</div>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section id="sec-4">
+      <h2>4. Deterministic Wrappers Contain Inevitable Model Mistakes (295 &rarr; 0 Destructive Writes) <span class="limit-badge">boundary_constraint</span></h2>
+      <p>
+        Statistical and language models are probabilistic. Raising accuracy from <code>97%</code> to <code>99%</code> still leaves <code>10,000</code> errors per million requests, so safety cannot wait for a <code>100%</code> accurate model.
+      </p>
+      <p>
+        In <code>labs/lab04_system_level_guardrails_around_unreliable_models.py</code> (<code>10,000</code> simulated requests to a <code>97%</code>-accurate SQL-generating model), an unguarded path executes <code>295</code> destructive queries (<code>unguarded_destructive_execs: 295</code>). Wrapping the model with a deterministic read-only allowlist and safe fallbacks blocks <code>100%</code> of destructive writes (<code>guarded_destructive_execs: 0</code>) and triggers <code>295</code> safe fallbacks.
+      </p>
+      <div class="causal-note">
+        <strong>Disproof Test:</strong> Injecting a deliberately harmful model output into the wrapped system must trigger a safe fallback or human review rather than corrupting live data.
+      </div>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section id="sec-5">
+      <h2>5. Cascaded Routing Balances Wait Time, Cost, and Quality Budgets <span class="limit-badge stone">waiting_or_movement</span></h2>
+      <p>
+        Why do production teams often ship a smaller model or a router instead of the highest-scoring leaderboard model? Because a model that is <code>1%</code> more accurate offline but <code>10x</code> slower or <code>20x</code> costlier breaks interactive user loops and unit economics.
+      </p>
+      <p>
+        In <code>labs/lab05_latency_cost_quality_serving_tradeoff.py</code> (<code>1,000</code> queries, <code>75%</code> easy / <code>25%</code> hard, budget <code>mean_latency &le; 260 ms</code>, <code>cost &le; $0.80 / 1k</code>, <code>accuracy &ge; 0.90</code>):
+      </p>
+      <ul>
+        <li><strong>Small-only (<code>0%</code> escalation):</strong> Hits <code>25.0 ms</code> mean wait and <code>$0.05 / 1k</code>, but fails quality at <code>0.822</code> accuracy.</li>
+        <li><strong>Giant-only (<code>100%</code> escalation):</strong> Reaches <code>0.971</code> accuracy, but breaks both wait and cost budgets (<code>925.0 ms</code> mean/p99 wait, <code>$2.55 / 1k</code>).</li>
+        <li><strong>Cascaded router (<code>20%</code>&ndash;<code>25%</code> escalation):</strong> Meets all three limits (<code>0.931</code>&ndash;<code>0.936</code> accuracy, <code>205</code>&ndash;<code>250 ms</code> mean wait, <code>$0.55</code>&ndash;<code>$0.675 / 1k</code>). At the <strong>30% escalation crossover</strong>, mean wait hits <code>295.0 ms</code> and breaks the wait budget.</li>
+      </ul>
+
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag">Figure 3 &middot; Lab 05 &middot; waiting_or_movement</span>
+          <span class="visual-title">Cascaded Router Sweep: Feasible Window at 20%&ndash;25% Escalation Before 30% SLA Breach</span>
+        </div>
+        <div class="visual-media">
+          <svg viewBox="0 0 860 250" role="img" aria-label="Chart of Lab 05 escalation sweep showing accuracy rising from 0.822 to 0.971 and latency rising from 25ms to 925ms, with feasible window at 20%-25% and SLA breach at 30%.">
+            <text x="430" y="26" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14" font-weight="700" fill="#211a16">Accuracy &amp; Mean Latency vs. Giant-Model Escalation Rate</text>
+            <!-- Feasible band -->
+            <rect x="235" y="45" width="70" height="150" fill="#e3b98f" opacity="0.35" stroke="#9b4019" stroke-dasharray="3,3"/>
+            <text x="270" y="60" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="700" fill="#9b4019">Feasible</text>
+            <text x="270" y="72" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="700" fill="#9b4019">20%–25%</text>
+            <!-- Axes -->
+            <line x1="80" y1="45" x2="80" y2="195" stroke="#211a16" stroke-width="1.5"/>
+            <line x1="80" y1="195" x2="790" y2="195" stroke="#211a16" stroke-width="1.5"/>
+            <!-- SLA threshold line 260ms -->
+            <line x1="80" y1="152" x2="790" y2="152" stroke="#9b4019" stroke-width="1.2" stroke-dasharray="5,4"/>
+            <text x="785" y="146" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#9b4019">260 ms SLA ceiling</text>
+            <!-- Latency polyline: 0%(25ms)->10%(115)->20%(205)->25%(250)->30%(295)->40%(385)->60%(565)->80%(745)->100%(925) -->
+            <polyline fill="none" stroke="#9b4019" stroke-width="2.4" points="95,191 165,176 235,161 270,154 305,146 375,131 515,101 655,71 775,45"/>
+            <circle cx="95" cy="191" r="4" fill="#9b4019"/>
+            <circle cx="235" cy="161" r="4.5" fill="#9b4019"/>
+            <circle cx="270" cy="154" r="4.5" fill="#9b4019"/>
+            <circle cx="305" cy="146" r="4.5" fill="#211a16"/>
+            <circle cx="775" cy="45" r="4" fill="#9b4019"/>
+            <!-- Labels -->
+            <text x="95" y="213" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#211a16">0% (0.822)</text>
+            <text x="235" y="213" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" fill="#9b4019">20% (0.931)</text>
+            <text x="320" y="138" text-anchor="start" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" fill="#211a16">30%: 295 ms breach</text>
+            <text x="775" y="213" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#211a16">100% (0.971 / 925 ms)</text>
+          </svg>
+        </div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">Only 2 of 9 escalation points (20% and 25%) satisfy accuracy &ge; 0.90, mean wait &le; 260 ms, and cost &le; $0.80 / 1k simultaneously.</div>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- SECTION 6 -->
+    <section id="sec-6">
+      <h2>6. Sliced Evaluation Exposes Subgroup Failures Hidden by Global Averages <span class="limit-badge stone">sample_support</span></h2>
+      <p>
+        A single global average weights every request equally, allowing common easy cases to mask severe failures on smaller user groups or rare high-stakes cases.
+      </p>
+      <p>
+        In <code>labs/lab06_sliced_evaluation_and_fairness.py</code> (majority slice <code>0.98</code> accuracy, minority slice <code>0.55</code> accuracy, global release gate <code>0.95</code>):
+      </p>
+      <ul>
+        <li><strong>Subgroup share crossover:</strong> At <code>5%</code> minority share, global accuracy is <code>0.9585</code>—passing the <code>0.95</code> global gate while the minority group suffers <code>45%</code> error. The global score only drops below <code>0.95</code> at the <strong>7% visibility crossover</strong> (<code>0.9499</code>).</li>
+        <li><strong>Sample-support noise:</strong> With <code>n = 5</code> test examples in a slice, the <code>95%</code> confidence interval half-width is <code>&plusmn;0.4361</code> (too noisy to gate); at <code>n = 200</code>, the half-width tightens to <code>&plusmn;0.0689</code>.</li>
+      </ul>
+
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag">Figure 4 &middot; Lab 06 &middot; sample_support</span>
+          <span class="visual-title">Global Gate Masking (5% vs. 7% Crossover) &amp; Slice Confidence Interval Width</span>
+        </div>
+        <div class="visual-media">
+          <svg viewBox="0 0 860 220" role="img" aria-label="Comparison chart showing 5% minority share passing 0.9585 global gate despite 0.55 slice accuracy, and CI half-width shrinking from +/-0.4361 at n=5 to +/-0.0689 at n=200.">
+            <!-- Left: Global gate masking -->
+            <text x="215" y="26" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14" font-weight="700" fill="#211a16">Global Gate vs. 0.55 Minority Slice</text>
+            <rect x="55" y="55" width="320" height="22" fill="#ebe3d6" stroke="#211a16" rx="3"/>
+            <text x="65" y="70" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700" fill="#211a16">5% share: Global 0.9585 (PASSES 0.95 gate)</text>
+            <rect x="55" y="90" width="315" height="22" fill="#e3b98f" stroke="#9b4019" rx="3"/>
+            <text x="65" y="105" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700" fill="#9b4019">7% crossover: Global 0.9499 (FAILS gate)</text>
+            <rect x="55" y="125" width="180" height="22" fill="#9b4019" stroke="#211a16" rx="3"/>
+            <text x="65" y="140" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700" fill="#fbf8f2">Minority slice: 0.5500</text>
+
+            <line x1="430" y1="25" x2="430" y2="195" stroke="#dccfba" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+            <!-- Right: Sample support CI -->
+            <text x="645" y="26" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14" font-weight="700" fill="#211a16">95% CI Half-Width by Slice Size</text>
+            <rect x="485" y="55" width="290" height="22" fill="#9b4019" stroke="#211a16" rx="3"/>
+            <text x="495" y="70" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700" fill="#fbf8f2">n = 5: &plusmn;0.4361 (too noisy)</text>
+            <rect x="485" y="90" width="130" height="22" fill="#e3b98f" stroke="#211a16" rx="3"/>
+            <text x="495" y="105" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700" fill="#211a16">n = 25: &plusmn;0.1950</text>
+            <rect x="485" y="125" width="46" height="22" fill="#8f7d69" stroke="#211a16" rx="3"/>
+            <text x="540" y="140" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700" fill="#211a16">n = 200: &plusmn;0.0689 (reliable)</text>
+          </svg>
+        </div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">Disproof Test: If error rates are identical across every user group, device, and edge-case slice, the global average matches every slice.</div>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- SECTION 7 -->
+    <section id="sec-matrix">
+      <h2>7. Production Guard Verification Ledger (Labs 01&ndash;06)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Pillar (Lab)</th>
+              <th>Fundamental Limit</th>
+              <th>Verified Simulation Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>01</code></td>
+              <td><strong>Shared Feature Code</strong> (<code>lab01</code>)</td>
+              <td><code>information</code></td>
+              <td>Skewed live path <code>0.196</code> vs. shared code <code>1.0</code> (<code>500</code> mismatches caught, <code>0</code> exceptions)</td>
+            </tr>
+            <tr>
+              <td><code>02</code></td>
+              <td><strong>Live Drift Telemetry</strong> (<code>lab02</code>)</td>
+              <td><code>sample_support</code></td>
+              <td>Offline <code>1.0</code> vs. live drifted <code>0.64</code> (<code>0.327</code> input mean shift; alert triggered)</td>
+            </tr>
+            <tr>
+              <td><code>03</code></td>
+              <td><strong>Exploration Holdouts</strong> (<code>lab03</code>)</td>
+              <td><code>feedback_or_delay</code></td>
+              <td>Closed-loop <code>0</code> subgroup B observed vs. <code>10%</code> holdout <code>57</code> observed (<code>0.789</code> rate)</td>
+            </tr>
+            <tr>
+              <td><code>04</code></td>
+              <td><strong>Deterministic Wrappers</strong> (<code>lab04</code>)</td>
+              <td><code>boundary_constraint</code></td>
+              <td><code>97%</code> SQL model: <code>295</code> destructive runs unguarded &rarr; <code>0</code> guarded (<code>10,000</code> requests)</td>
+            </tr>
+            <tr>
+              <td><code>05</code></td>
+              <td><strong>Cascaded Serving Router</strong> (<code>lab05</code>)</td>
+              <td><code>waiting_or_movement</code></td>
+              <td><code>20%</code>&ndash;<code>25%</code> escalation meets SLA (<code>0.931</code>&ndash;<code>0.936</code> acc, <code>205</code>&ndash;<code>250 ms</code>); <code>30%</code> breaches (<code>295 ms</code>)</td>
+            </tr>
+            <tr>
+              <td><code>06</code></td>
+              <td><strong>Sliced Evaluation</strong> (<code>lab06</code>)</td>
+              <td><code>sample_support</code></td>
+              <td><code>5%</code> minority (<code>0.55</code> acc) passes <code>0.9585</code> global gate; <code>7%</code> crossover (<code>0.9499</code>); <code>n=200</code> CI <code>&plusmn;0.0689</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <span>CMU MLiP: AI Engineering in Production &middot; Coffee &amp; Cream Edition &middot; Provenance: draft_awaiting_meaning_review (claims_allowed: false)</span>
+      <span>Sense-to-Silicon House Kit &middot; Print-Ready Monograph</span>
+    </footer>
+  </main>
+</body>
+</html>

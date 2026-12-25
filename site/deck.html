@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>High Offline Accuracy Fails in Live Service Without System Guards — CMU MLiP Deck</title>
+<style>
+  @font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Fraunces';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');
+  }
+
+  :root {
+    --bg: #f4ede1;
+    --surface: #fbf8f2;
+    --surface-alt: #ece4d5;
+    --line: #dccfba;
+    --ink: #211a16;
+    --muted: #54493f;
+    --line-strong: #8f7d69;
+    --espresso: #3a2e26;
+    --umber: #3a2e26;
+    --sand: #e3b98f;
+    --accent: #9b4019;
+    --rust: #9b4019;
+    --copper: #9b4019;
+    --stone: #8f7d69;
+    --accent-soft: rgba(155, 64, 25, 0.10);
+    --stone-soft: rgba(143, 125, 105, 0.12);
+    --umber-soft: rgba(58, 46, 38, 0.08);
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'Inter Tight', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  h1 em, h2 em, h3 em { font-style: italic; color: #9b4019; }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    height: 100%;
+  }
+
+  .deck-chrome {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 52px;
+    background: var(--surface-alt);
+    border-bottom: 1.5px solid var(--line-strong);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 40;
+    gap: 12px;
+  }
+  .chrome-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .chrome-brand {
+    font: 700 0.95rem/1.1 var(--font-display);
+    color: var(--espresso);
+    white-space: nowrap;
+  }
+  .chrome-links {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .chrome-links a {
+    font: 600 12px/1 var(--font-body);
+    color: var(--muted);
+    text-decoration: none;
+    padding: 5px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .chrome-links a:hover { color: var(--accent); border-color: var(--accent); }
+  .chrome-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--espresso);
+    font: 600 12px/1 var(--font-body);
+    padding: 7px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active { background: var(--espresso); color: var(--bg); border-color: var(--espresso); }
+  .slide-counter {
+    font: 600 12px/1 var(--font-mono);
+    color: var(--espresso);
+    padding: 0 6px;
+    min-width: 64px;
+    text-align: center;
+  }
+  .progress-track {
+    position: fixed;
+    top: 52px; left: 0; right: 0;
+    height: 3px;
+    background: var(--line);
+    z-index: 40;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 11.1%;
+    transition: width 180ms ease;
+  }
+
+  .stage {
+    padding: 68px 24px 24px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .slide {
+    display: none;
+    width: 100%;
+    max-width: 1200px;
+    min-height: 620px;
+    background: var(--surface);
+    border: 1.5px solid var(--line-strong);
+    border-top: 5px solid var(--accent);
+    border-radius: 12px;
+    padding: 28px 34px 24px;
+    box-shadow: 0 10px 30px rgba(33, 26, 22, 0.06);
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .slide.active { display: flex; }
+
+  .slide-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 12px;
+  }
+  .eyebrow {
+    font: 700 11px/1.2 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--copper);
+    margin: 0 0 5px;
+  }
+  .slide h1, .slide h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    color: var(--espresso);
+    line-height: 1.18;
+  }
+  .slide h1 { font-size: clamp(1.7rem, 2.6vw, 2.25rem); }
+  .slide h2 { font-size: clamp(1.35rem, 2.1vw, 1.75rem); }
+  .dek {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.45;
+    max-width: 78ch;
+  }
+  .limit-pill {
+    font: 700 11px/1 var(--font-mono);
+    text-transform: uppercase;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1.5px solid var(--stone);
+    background: var(--stone-soft);
+    color: var(--espresso);
+    white-space: nowrap;
+  }
+  .limit-pill--copper {
+    border-color: var(--copper);
+    background: var(--accent-soft);
+    color: var(--copper);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 20px;
+    align-items: start;
+    flex: 1;
+  }
+  .grid-2-eq {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: stretch;
+    flex: 1;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    flex: 1;
+  }
+  .card {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 14px 16px;
+  }
+  .card--accent { border-left: 4px solid var(--accent); }
+  .card--stone { border-left: 4px solid var(--stone); }
+  .card--umber { border-left: 4px solid var(--umber); }
+  .card h3 {
+    margin: 0 0 6px;
+    font: 700 0.96rem/1.25 var(--font-display);
+    color: var(--espresso);
+  }
+  .card p, .card li {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.48;
+    color: var(--ink);
+  }
+  .card ul { margin: 6px 0 0; padding-left: 18px; }
+  .card li + li { margin-top: 5px; }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    background: var(--surface-alt);
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    color: var(--espresso);
+  }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+  }
+  .kpi {
+    background: var(--surface-alt);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .kpi span {
+    display: block;
+    font: 600 10.5px/1.2 var(--font-mono);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .kpi strong {
+    display: block;
+    margin-top: 4px;
+    font: 700 1.15rem/1.15 var(--font-mono);
+    color: var(--espresso);
+  }
+  .kpi strong.copper { color: var(--copper); }
+
+  .visual-box {
+    background: var(--surface-alt);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .visual-box svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: #fbf8f2;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+
+  .ba-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  .ba-table th, .ba-table td {
+    border: 1px solid var(--line);
+    padding: 7px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .ba-table th {
+    background: var(--espresso);
+    color: var(--bg);
+    font: 600 11px/1.2 var(--font-mono);
+    text-transform: uppercase;
+  }
+  .ba-table tr:nth-child(even) td { background: var(--bg); }
+
+  .slide-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+    font: 500 11.5px/1.2 var(--font-mono);
+    color: var(--muted);
+  }
+
+  .overview-overlay {
+    display: none;
+    position: fixed;
+    inset: 55px 0 0 0;
+    background: rgba(244, 237, 225, 0.97);
+    z-index: 35;
+    padding: 24px;
+    overflow-y: auto;
+  }
+  .overview-overlay.open { display: block; }
+  .overview-grid {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .ov-card {
+    background: var(--surface);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 9px;
+    padding: 12px 14px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .ov-card:hover, .ov-card.current {
+    border-color: var(--accent);
+    box-shadow: 0 4px 12px rgba(155, 64, 25, 0.14);
+  }
+  .ov-card small {
+    font: 700 10.5px/1 var(--font-mono);
+    color: var(--copper);
+    text-transform: uppercase;
+  }
+  .ov-card h4 {
+    margin: 5px 0 4px;
+    font: 700 0.95rem/1.25 var(--font-display);
+    color: var(--espresso);
+  }
+  .ov-card p { margin: 0; font-size: 0.8rem; color: var(--muted); }
+
+  .notes-drawer {
+    display: none;
+    position: fixed;
+    left: 20px; right: 20px; bottom: 14px;
+    max-width: 1200px;
+    margin: 0 auto;
+    background: var(--espresso);
+    color: var(--bg);
+    border-radius: 10px;
+    padding: 14px 18px;
+    z-index: 45;
+    box-shadow: 0 10px 30px rgba(33, 26, 22, 0.28);
+  }
+  .notes-drawer.open { display: block; }
+  .notes-drawer header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font: 700 11px/1 var(--font-mono);
+    text-transform: uppercase;
+    color: #f4ede1;
+    margin-bottom: 6px;
+  }
+  .notes-drawer p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+
+  @media (max-width: 900px) {
+    .grid-2, .grid-2-eq, .grid-3 { grid-template-columns: 1fr; }
+    .slide { padding: 18px; min-height: auto; }
+  }
+
+  @media print {
+    @page { size: landscape; margin: 0.4in; }
+    * {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    html, body { background: #fbf8f2; height: auto; }
+    .deck-chrome, .progress-track, .overview-overlay, .notes-drawer { display: none !important; }
+    .stage { padding: 0; display: block; min-height: 0; }
+    .slide {
+      display: flex !important;
+      box-shadow: none;
+      border: 1.5px solid #8f7d69;
+      min-height: 6.7in;
+      max-width: none;
+      margin: 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      page-break-after: always;
+      break-after: page;
+    }
+    .slide:last-child { page-break-after: auto; break-after: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="deck-chrome">
+  <div class="chrome-left">
+    <span class="chrome-brand">CMU MLiP Deck &middot; AI Engineering</span>
+    <nav class="chrome-links" aria-label="Course pages">
+      <a href="index.html">Portal</a>
+      <a href="learn.html">Workbench</a>
+      <a href="whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+  <div class="chrome-controls">
+    <button type="button" class="btn" id="btn-prev" title="Previous (ArrowLeft)">&larr; Prev</button>
+    <span class="slide-counter" id="slide-counter">1 / 9</span>
+    <button type="button" class="btn" id="btn-next" title="Next (ArrowRight / Space)">Next &rarr;</button>
+    <button type="button" class="btn" id="btn-grid" title="Deck Map (G)">Grid (G)</button>
+    <button type="button" class="btn" id="btn-notes" title="Speaker Notes (N)">Notes (N)</button>
+    <button type="button" class="btn" onclick="window.print()" title="Export 1 frame per page">Print / Save PDF</button>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+<main class="stage" id="deck-stage">
+
+  <!-- FRAME 1 -->
+  <section class="slide active" data-title="High Offline Accuracy Fails in Live Service Without System Guards" data-notes="A trained model only maps numbers to guesses; production engineering is the surrounding system that keeps inputs consistent, bounds mistakes, watches live drift, and fits human wait and cost budgets.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Core Thesis &middot; CMU MLiP Spring 2026</p>
+        <h1>High Offline Accuracy Fails in Live Service Without <em>System Guards</em></h1>
+        <p class="dek">Why models that score near 100% on static test files break quietly after launch—and the six guards that protect live service.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">6 / 6 Labs Verified</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--accent">
+          <h3>Three Ways 100% Offline Models Fail in Production</h3>
+          <ul>
+            <li><strong>Silent Input Drift &amp; Skew:</strong> Duplicate live feature code drops accuracy from <code>1.0</code> to <code>0.196</code> with zero software errors (<code>lab01</code>), while live drift drops accuracy to <code>0.64</code> even when offline tests say <code>1.0</code> (<code>lab02</code>).</li>
+            <li><strong>Inevitable Errors &amp; Blind Spots:</strong> Even a <code>97%</code> accurate SQL model emits <code>295</code> destructive queries per <code>10,000</code> requests (<code>lab04</code>), and closed-loop filtering observes <code>0</code> samples from a blocked subgroup (<code>lab03</code>).</li>
+            <li><strong>Budgets &amp; Hidden Slices:</strong> Running the giant model on every query blows wait (<code>925.0 ms</code>) and cost (<code>$2.55 / 1k</code>) budgets (<code>lab05</code>), while global averages hide <code>45%</code> error on a <code>5%</code> minority slice (<code>lab06</code>).</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Shared Transform</span><strong class="copper">19.6% &rarr; 100.0%</strong></div>
+          <div class="kpi"><span>SQL Guardrails</span><strong>295 &rarr; 0 writes</strong></div>
+          <div class="kpi"><span>Router Window</span><strong class="copper">20% &ndash; 25%</strong></div>
+          <div class="kpi"><span>Slice Crossover</span><strong>7% share</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 460 250" role="img" aria-label="2.5D isometric production system showing shared feature transform, drift monitor, allowlist wrapper, and cascaded router around a probabilistic model.">
+          <polygon points="35,175 230,238 425,175 230,112" fill="#fbf8f2" stroke="#211a16" stroke-width="1.5"/>
+          <polygon points="35,175 230,238 230,246 35,183" fill="#ebe3d6" stroke="#211a16" stroke-width="1.5"/>
+          <polygon points="425,175 230,238 230,246 425,183" fill="#ddd3c4" stroke="#211a16" stroke-width="1.5"/>
+          <!-- Outer guard wall -->
+          <polygon points="95,155 230,198 365,155 230,112" fill="#e3b98f" stroke="#9b4019" stroke-width="1.5"/>
+          <!-- Inner model block -->
+          <polygon points="175,112 230,130 285,112 230,94" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4"/>
+          <polygon points="175,112 230,130 230,154 175,136" fill="#ebe3d6" stroke="#211a16" stroke-width="1.4"/>
+          <polygon points="285,112 230,130 230,154 285,136" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4"/>
+          <text x="230" y="45" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="14.5" font-weight="700" fill="#211a16">Untrusted Model Inside System Guards</text>
+          <text x="230" y="116" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" fill="#211a16">97% Model</text>
+          <text x="230" y="176" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700" fill="#9b4019">Shared Features + Allowlist + Router + Slices</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Provenance: draft_awaiting_meaning_review (claims_allowed: false)</span>
+      <span>1 / 9</span>
+    </div>
+  </section>
+
+  <!-- FRAME 2 -->
+  <section class="slide" data-title="Four Production Realities and Five Fundamental Limits" data-notes="Every technical safeguard in CMU MLiP traces back to five fundamental limits: information, sample_support, feedback_or_delay, boundary_constraint, and waiting_or_movement.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Production Realities &amp; Limits</p>
+        <h2>Four Production Realities and Five Limits Govern Every Live System</h2>
+        <p class="dek">Every engineering guard in CMU MLiP resolves one concrete physical or data constraint.</p>
+      </div>
+      <span class="limit-pill">5 Fundamental Limits</span>
+    </div>
+    <div class="grid-3">
+      <div class="card card--accent">
+        <h3>1. Input Meaning Skew (<code>lab01</code>, <code>information</code>)</h3>
+        <p>Shifting units or timezones silently outputs wrong guesses without raising a software exception.</p>
+      </div>
+      <div class="card card--stone">
+        <h3>2. Frozen Test Sets (<code>lab02</code>, <code>lab06</code>, <code>sample_support</code>)</h3>
+        <p>Static test snapshots miss live drift and let common easy cases drown out small user slices.</p>
+      </div>
+      <div class="card card--stone">
+        <h3>3. Gatekeeper Blind Spots (<code>lab03</code>, <code>feedback_or_delay</code>)</h3>
+        <p>Logging outcomes only on approved actions locks in early filtering errors.</p>
+      </div>
+      <div class="card card--accent">
+        <h3>4. Non-Zero Error Rates (<code>lab04</code>, <code>boundary_constraint</code>)</h3>
+        <p>Probabilistic accuracy never reaches <code>100%</code>; deterministic code must block irreversible harm.</p>
+      </div>
+      <div class="card card--accent" style="grid-column: span 2;">
+        <h3>5. Human Wait and Cost Ceilings (<code>lab05</code>, <code>waiting_or_movement</code>)</h3>
+        <p>Live products must meet interactive latency (<code>&le; 260 ms</code>) and unit-cost (<code>&le; $0.80 / 1k</code>) limits alongside quality (<code>&ge; 0.90</code>).</p>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Primary Source: cmu-mlip-s2026-home.html</span>
+      <span>2 / 9</span>
+    </div>
+  </section>
+
+  <!-- FRAME 3 -->
+  <section class="slide" data-title="Shared Feature Code Stops Silent Live Accuracy Collapse" data-notes="Executing one shared, versioned feature transformation with point-in-time joins eliminates training-serving skew.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Mechanism 01 &middot; Shared Feature Code</p>
+        <h2>Shared Feature Code Stops Silent Live Accuracy Collapse (19.6% &rarr; 100.0%)</h2>
+        <p class="dek">Why a model fails quietly on day one when offline tests scored 100%.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">information</span>
+    </div>
+    <div class="grid-2-eq">
+      <div class="card card--accent">
+        <h3>Exact Mechanism</h3>
+        <ul>
+          <li>Offline batch Python/SQL scripts and live Java/Go/C++ services often compute the same features differently (missing defaults, timezone rounding, unit conversions).</li>
+          <li>Executing <strong>one shared, versioned transformation</strong> with point-in-time joins in both training and serving eliminates code skew.</li>
+        </ul>
+      </div>
+      <div class="card card--stone">
+        <h3>Verified Result (<code>lab01_training_serving_skew.py</code>)</h3>
+        <ul>
+          <li><strong>Skewed live path (<code>500</code> events):</strong> Accuracy drops to <code>0.196</code> (<code>19.6%</code>) with <strong>zero</strong> runtime exceptions.</li>
+          <li><strong>Shared transform:</strong> Catches all <code>500</code> parity mismatches and restores <code>1.0</code> (<code>100.0%</code>) accuracy.</li>
+          <li><strong>Disproof Test:</strong> Replay logged raw live inputs through the offline training pipeline; any mismatch exposes active skew.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>500 Mismatches Caught &middot; 0 Exceptions Raised</span>
+      <span>3 / 9</span>
+    </div>
+  </section>
+
+  <!-- FRAME 4 -->
+  <section class="slide" data-title="Live Input and Outcome Telemetry Catches Drift" data-notes="Combining incoming feature-shift checks with delayed ground-truth outcome checks catches degradation early before bad guesses compound.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Mechanism 02 &middot; Drift Telemetry</p>
+        <h2>Live Input and Outcome Telemetry Catches Drift Missed by Static Tests</h2>
+        <p class="dek">Why models that pass every pre-launch test degrade after launch.</p>
+      </div>
+      <span class="limit-pill">sample_support</span>
+    </div>
+    <div class="grid-2-eq">
+      <div class="card card--stone">
+        <h3>Exact Mechanism</h3>
+        <ul>
+          <li>Offline test sets are frozen historical snapshots; once live, user groups, prices, and real-world label rules change continuously.</li>
+          <li>Combining <strong>incoming feature-shift checks</strong> with <strong>delayed ground-truth outcome checks</strong> catches degradation early before bad guesses compound.</li>
+        </ul>
+      </div>
+      <div class="card card--accent">
+        <h3>Verified Result (<code>lab02_concept_and_data_drift_monitoring.py</code>)</h3>
+        <ul>
+          <li><strong>Static offline test:</strong> Remains at <code>1.0</code> (<code>100.0%</code>), giving zero warning.</li>
+          <li><strong>Live drifted stream:</strong> Accuracy drops to <code>0.64</code> (<code>64.0%</code>) as input mean shifts by <code>0.327</code>, triggering <code>drift_alert_triggered: true</code>.</li>
+          <li><strong>Scope Boundary:</strong> Input alerts alone can fire on harmless seasonal shifts, so they must be paired with delayed outcome checks.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Offline 1.0 vs. Live 0.64 &middot; Shift 0.327</span>
+      <span>4 / 9</span>
+    </div>
+  </section>
+
+  <!-- FRAME 5 -->
+  <section class="slide" data-title="Small Random Holdouts Break Closed-Loop Selection Blind Spots" data-notes="Reserving a small 10% randomized exploration slice measures how rejected options actually perform.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Mechanism 03 &middot; Exploration Holdouts</p>
+        <h2>Small Random Holdouts Break Closed-Loop Selection Blind Spots</h2>
+        <p class="dek">Why retraining solely on logged outcomes locks in early model mistakes.</p>
+      </div>
+      <span class="limit-pill">feedback_or_delay</span>
+    </div>
+    <div class="grid-2-eq">
+      <div class="card card--stone">
+        <h3>Exact Mechanism</h3>
+        <ul>
+          <li>When a model approves loans, ranks items, or screens applicants, outcomes are recorded only for approved choices—hiding every rejected group.</li>
+          <li>Reserving a <strong>small randomized exploration slice</strong> measures how rejected options actually perform.</li>
+        </ul>
+      </div>
+      <div class="card card--accent">
+        <h3>Verified Result (<code>lab03_feedback_loops_and_selection_bias.py</code>)</h3>
+        <ul>
+          <li><strong>Closed-loop retraining:</strong> Observes <code>0</code> samples from subgroup B (<code>closed_loop_subgroup_b_observed: 0</code>), locking out a profitable group permanently.</li>
+          <li><strong>10% exploration holdout:</strong> Observes <code>57</code> subgroup B samples and recovers an estimated <code>0.789</code> (<code>78.9%</code>) positive rate.</li>
+          <li><strong>Scope Boundary:</strong> High-stakes settings (lending, hiring, healthcare) must tightly bound exploration or use external audits.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>0 Observed &rarr; 57 Observed (0.789 Rate)</span>
+      <span>5 / 9</span>
+    </div>
+  </section>
+
+  <!-- FRAME 6 -->
+  <section class="slide" data-title="Deterministic Wrappers Contain Inevitable Model Mistakes" data-notes="Wrapping models as untrusted parts inside deterministic rule checks, allowlists, and safe fallbacks bounds the blast radius.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Mechanism 04 &middot; Deterministic Wrappers</p>
+        <h2>Deterministic Wrappers Contain Inevitable Model Mistakes (295 &rarr; 0)</h2>
+        <p class="dek">Why product safety cannot wait for a 100% accurate statistical model.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">boundary_constraint</span>
+    </div>
+    <div class="grid-2-eq">
+      <div class="card card--accent">
+        <h3>Exact Mechanism</h3>
+        <ul>
+          <li>Probabilistic models always make mistakes at scale (<code>99%</code> accuracy = <code>10,000</code> errors per million requests).</li>
+          <li>Wrapping models as untrusted parts inside <strong>deterministic rule checks, allowlists, circuit breakers, and safe fallbacks</strong> bounds the blast radius.</li>
+        </ul>
+      </div>
+      <div class="card card--stone">
+        <h3>Verified Result (<code>lab04_system_level_guardrails_around_unreliable_models.py</code>)</h3>
+        <ul>
+          <li><strong>Unguarded <code>97%</code>-accurate SQL model (<code>10,000</code> requests):</strong> Executes <code>295</code> destructive queries.</li>
+          <li><strong>Read-only allowlist wrapper:</strong> Blocks <code>100%</code> of destructive writes (<code>guarded_destructive_execs: 0</code>) and triggers <code>295</code> safe fallbacks.</li>
+          <li><strong>Disproof Test:</strong> Injecting a harmful model output must trigger a safe fallback rather than corrupting data.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>295 Destructive Writes Blocked &middot; 10,000 Requests</span>
+      <span>6 / 9</span>
+    </div>
+  </section>
+
+  <!-- FRAME 7 -->
+  <section class="slide" data-title="Cascaded Routing Balances Wait Time, Cost, and Quality Budgets" data-notes="Routing easy requests to a fast cheap model and escalating only 20%-25% hard requests to a large model meets wait, cost, and quality limits together.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Mechanism 05 &middot; Cascaded Routing</p>
+        <h2>Cascaded Routing Balances Wait Time, Cost, and Quality Budgets</h2>
+        <p class="dek">Why teams ship smaller models or routers instead of the top leaderboard model.</p>
+      </div>
+      <span class="limit-pill">waiting_or_movement</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--accent">
+          <h3>Verified Sweep (<code>lab05_latency_cost_quality_serving_tradeoff.py</code>)</h3>
+          <ul>
+            <li><strong>Budget (<code>1,000</code> queries, <code>75%</code> easy / <code>25%</code> hard):</strong> <code>mean_latency &le; 260 ms</code>, <code>cost &le; $0.80 / 1k</code>, <code>accuracy &ge; 0.90</code>.</li>
+            <li><strong>Small-only (<code>0%</code>):</strong> <code>25.0 ms</code>, <code>$0.05 / 1k</code>, fails quality (<code>0.822</code>). <strong>Giant-only (<code>100%</code>):</strong> <code>0.971</code> accuracy, breaks wait (<code>925.0 ms</code>) and cost (<code>$2.55 / 1k</code>).</li>
+            <li><strong>Feasible window (<code>20%</code>&ndash;<code>25%</code> escalation):</strong> <code>0.931</code>&ndash;<code>0.936</code> accuracy, <code>205</code>&ndash;<code>250 ms</code> mean wait, <code>$0.55</code>&ndash;<code>$0.675 / 1k</code>. At <strong>30% escalation</strong>, wait hits <code>295.0 ms</code> and breaks the budget.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 420 230" role="img" aria-label="Escalation curve showing feasible 20%-25% window and 30% SLA breach at 295ms.">
+          <text x="210" y="24" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="13.5" font-weight="700" fill="#211a16">Escalation Rate vs. Mean Wait</text>
+          <rect x="115" y="42" width="42" height="140" fill="#e3b98f" opacity="0.4" stroke="#9b4019" stroke-dasharray="3,3"/>
+          <line x1="45" y1="42" x2="45" y2="182" stroke="#211a16" stroke-width="1.4"/>
+          <line x1="45" y1="182" x2="390" y2="182" stroke="#211a16" stroke-width="1.4"/>
+          <line x1="45" y1="142" x2="390" y2="142" stroke="#9b4019" stroke-width="1.2" stroke-dasharray="4,3"/>
+          <text x="385" y="136" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#9b4019">260 ms ceiling</text>
+          <polyline fill="none" stroke="#9b4019" stroke-width="2.2" points="55,178 90,165 125,151 146,144 167,137 210,122 290,94 375,45"/>
+          <circle cx="125" cy="151" r="4" fill="#9b4019"/>
+          <circle cx="146" cy="144" r="4" fill="#9b4019"/>
+          <circle cx="167" cy="137" r="4" fill="#211a16"/>
+          <text x="136" y="202" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="700" fill="#9b4019">20–25% OK</text>
+          <text x="235" y="114" text-anchor="start" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#211a16">30%: 295ms breach</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>2 Feasible Operating Points: 20% &amp; 25% Escalation</span>
+      <span>7 / 9</span>
+    </div>
+  </section>
+
+  <!-- FRAME 8 -->
+  <section class="slide" data-title="Sliced Evaluation Exposes Subgroup Failures Hidden by Global Averages" data-notes="Global averages are dominated by common easy cases; breaking metrics down by meaningful user slices with enough test examples surfaces failures before launch.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Mechanism 06 &middot; Sliced Evaluation</p>
+        <h2>Sliced Evaluation Exposes Subgroup Failures Hidden by Global Averages</h2>
+        <p class="dek">Why a system can score 96% overall while failing almost half the time for one user group.</p>
+      </div>
+      <span class="limit-pill">sample_support</span>
+    </div>
+    <div class="grid-2-eq">
+      <div class="card card--stone">
+        <h3>Exact Mechanism</h3>
+        <ul>
+          <li>Global averages are dominated by common easy cases, hiding both fairness harms and costly tail failures.</li>
+          <li>Breaking metrics down by <strong>meaningful user slices</strong>—with enough test examples per slice—surfaces failures before launch.</li>
+        </ul>
+      </div>
+      <div class="card card--accent">
+        <h3>Verified Result (<code>lab06_sliced_evaluation_and_fairness.py</code>)</h3>
+        <ul>
+          <li><strong>Majority <code>0.98</code> vs. minority <code>0.55</code> accuracy (<code>0.95</code> global gate):</strong> At <code>5%</code> minority share, global accuracy is <code>0.9585</code> (passes gate while minority suffers <code>45%</code> error); failure becomes visible only at the <strong>7% crossover</strong> (<code>0.9499</code>).</li>
+          <li><strong>Sample-support noise:</strong> At <code>n = 5</code>, <code>95%</code> CI half-width is <code>&plusmn;0.4361</code>; at <code>n = 200</code>, it tightens to <code>&plusmn;0.0689</code>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>7% Visibility Crossover &middot; n=200 CI &plusmn;0.0689</span>
+      <span>8 / 9</span>
+    </div>
+  </section>
+
+  <!-- FRAME 9 -->
+  <section class="slide" data-title="How Every Production Check Catches Drift, Skew, and Silent Failure" data-notes="All six production mechanisms verified end-to-end across labs 01 through 06.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Verification Ledger</p>
+        <h2>How Every Production Check Catches Drift, Skew, and Silent Failure</h2>
+        <p class="dek">Six deterministic simulations confirming each failure mode and its engineering guard.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">6 / 6 Passed</span>
+    </div>
+    <div style="flex:1;overflow:auto;">
+      <table class="ba-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Mechanism</th>
+            <th>Limit</th>
+            <th>Verified Lab Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01</code></td>
+            <td><strong>Shared Feature Code</strong></td>
+            <td><code>information</code></td>
+            <td>Skewed <code>0.196</code> &rarr; Shared <code>1.0</code> (<code>500</code> mismatches caught, <code>0</code> exceptions)</td>
+          </tr>
+          <tr>
+            <td><code>02</code></td>
+            <td><strong>Live Drift Telemetry</strong></td>
+            <td><code>sample_support</code></td>
+            <td>Offline <code>1.0</code> &rarr; Live <code>0.64</code> (<code>0.327</code> shift, alert triggered)</td>
+          </tr>
+          <tr>
+            <td><code>03</code></td>
+            <td><strong>Exploration Holdouts</strong></td>
+            <td><code>feedback_or_delay</code></td>
+            <td>Closed-loop <code>0</code> obs &rarr; <code>10%</code> holdout <code>57</code> obs (<code>0.789</code> rate)</td>
+          </tr>
+          <tr>
+            <td><code>04</code></td>
+            <td><strong>Deterministic Wrappers</strong></td>
+            <td><code>boundary_constraint</code></td>
+            <td><code>97%</code> SQL model: <code>295</code> destructive &rarr; <code>0</code> guarded (<code>10,000</code> reqs)</td>
+          </tr>
+          <tr>
+            <td><code>05</code></td>
+            <td><strong>Cascaded Routing</strong></td>
+            <td><code>waiting_or_movement</code></td>
+            <td><code>20%</code>&ndash;<code>25%</code> escalation passes SLA (<code>205</code>&ndash;<code>250 ms</code>); <code>30%</code> breaches (<code>295 ms</code>)</td>
+          </tr>
+          <tr>
+            <td><code>06</code></td>
+            <td><strong>Sliced Evaluation</strong></td>
+            <td><code>sample_support</code></td>
+            <td><code>5%</code> slice (<code>0.55</code>) passes <code>0.9585</code> gate; <code>7%</code> crossover; <code>n=200</code> CI <code>&plusmn;0.0689</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-foot">
+      <span>End of Deck &middot; Provenance: draft_awaiting_meaning_review (claims_allowed: false)</span>
+      <span>9 / 9</span>
+    </div>
+  </section>
+
+</main>
+
+<div class="overview-overlay" id="overview-overlay" aria-label="Deck map grid">
+  <div class="overview-grid" id="overview-grid"></div>
+</div>
+
+<aside class="notes-drawer" id="notes-drawer" aria-label="Speaker notes">
+  <header>
+    <span id="notes-title">Speaker Notes</span>
+    <button type="button" class="btn" id="btn-close-notes" style="padding:4px 8px;">Close (N)</button>
+  </header>
+  <p id="notes-body"></p>
+</aside>
+
+<script>
+(() => {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = 0;
+
+  const counterEl = document.getElementById('slide-counter');
+  const fillEl = document.getElementById('progress-fill');
+  const overviewOverlay = document.getElementById('overview-overlay');
+  const overviewGrid = document.getElementById('overview-grid');
+  const notesDrawer = document.getElementById('notes-drawer');
+  const notesTitle = document.getElementById('notes-title');
+  const notesBody = document.getElementById('notes-body');
+  const btnGrid = document.getElementById('btn-grid');
+  const btnNotes = document.getElementById('btn-notes');
+
+  function buildOverview() {
+    overviewGrid.innerHTML = '';
+    slides.forEach((s, idx) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'ov-card' + (idx === current ? ' current' : '');
+      const eyebrow = s.querySelector('.eyebrow')?.textContent || `Frame ${idx + 1}`;
+      const title = s.dataset.title || `Frame ${idx + 1}`;
+      const dek = s.querySelector('.dek')?.textContent || '';
+      card.innerHTML = `<small>${String(idx + 1).padStart(2, '0')} &middot; ${eyebrow.split('·')[0]}</small><h4>${title}</h4><p>${dek.slice(0, 95)}${dek.length > 95 ? '&hellip;' : ''}</p>`;
+      card.addEventListener('click', () => {
+        goTo(idx);
+        toggleGrid(false);
+      });
+      overviewGrid.appendChild(card);
+    });
+  }
+
+  function goTo(index) {
+    current = Math.max(0, Math.min(total - 1, index));
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    counterEl.textContent = `${current + 1} / ${total}`;
+    fillEl.style.width = `${((current + 1) / total) * 100}%`;
+    notesTitle.textContent = `Speaker Notes · ${current + 1} / ${total} (${slides[current].dataset.title || ''})`;
+    notesBody.textContent = slides[current].dataset.notes || '';
+    history.replaceState(null, '', `#slide-${current + 1}`);
+    if (overviewOverlay.classList.contains('open')) buildOverview();
+  }
+
+  function toggleGrid(force) {
+    const open = typeof force === 'boolean' ? force : !overviewOverlay.classList.contains('open');
+    overviewOverlay.classList.toggle('open', open);
+    btnGrid.classList.toggle('active', open);
+    if (open) buildOverview();
+  }
+
+  function toggleNotes(force) {
+    const open = typeof force === 'boolean' ? force : !notesDrawer.classList.contains('open');
+    notesDrawer.classList.toggle('open', open);
+    btnNotes.classList.toggle('active', open);
+  }
+
+  document.getElementById('btn-prev').addEventListener('click', () => goTo(current - 1));
+  document.getElementById('btn-next').addEventListener('click', () => goTo(current + 1));
+  btnGrid.addEventListener('click', () => toggleGrid());
+  btnNotes.addEventListener('click', () => toggleNotes());
+  document.getElementById('btn-close-notes').addEventListener('click', () => toggleNotes(false));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight' || e.key === ' ') {
+      e.preventDefault();
+      goTo(current + 1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goTo(current - 1);
+    } else if (e.key === 'Home') {
+      goTo(0);
+    } else if (e.key === 'End') {
+      goTo(total - 1);
+    } else if (e.key === 'g' || e.key === 'G') {
+      toggleGrid();
+    } else if (e.key === 'n' || e.key === 'N') {
+      toggleNotes();
+    } else if (e.key === 'Escape') {
+      toggleGrid(false);
+      toggleNotes(false);
+    }
+  });
+
+  const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+  if (hashMatch) {
+    const idx = parseInt(hashMatch[1], 10) - 1;
+    if (!Number.isNaN(idx)) goTo(idx);
+  } else {
+    goTo(0);
+  }
+})();
+</script>
+</body>
+</html>
