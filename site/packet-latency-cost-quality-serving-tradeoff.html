@@ -37,7 +37,7 @@
     <section class="sd-section">
       <h2>5-Rung Why-Ladder</h2>
       <div class="sd-box">
-        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Production deployment benchmarks p99 latency, dollars per thousand requests, and model quality jointly—using caching, routing, and distillation to meet service budgets.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Production deployment benchmarks p99 latency, dollars per thousand requests, and model quality jointly—using caching, routing, and teacher-to-student compression to meet service budgets.</p></div>
         <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>A model that is 1% more accurate offline but 10x slower or 20x costlier breaks user interaction loops and unit economics in live traffic.</p></div>
         <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (waiting_or_movement)</div><p>Real products operate under strict human waiting budgets and unit-cost ceilings; exceeding them turns an accurate model into an unusable product.</p></div>
         <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>A gourmet chef who takes four hours to make a slightly tastier burger losing every hungry lunch customer to a clean kitchen that serves a great burger in five minutes.</p></div>
@@ -51,7 +51,7 @@
         <p><strong>What the analogy does not preserve:</strong> Mail routing uses known document importance up front, whereas AI model routing must predict query difficulty cheaply before running the big model.</p>
         <p><strong>Unfamiliar transfer puzzle:</strong> An e-commerce search autocomplete upgrades from a 20 ms model to a 900 ms LLM that improves offline relevance by 2%, and conversion drops 12%. Why?</p>
         <p><strong>Same mechanism:</strong> Exceeding the interactive human wait budget destroys user utility faster than a small relevance bump adds value.</p>
-        <p><strong>Strong answer:</strong> Identifies the interactive latency budget violation and proposes caching, distilled fast models, or tiered routing evaluated on end-to-end product outcomes.</p>
+        <p><strong>Strong answer:</strong> Identifies the interactive latency budget violation and proposes caching, distilled fast models, or tiered routing evaluated on full-system product outcomes.</p>
         <p><strong>Partial answer:</strong> Notes 900 ms is too slow without proposing multi-objective serving tradeoffs or tiered routing.</p>
         <p><strong>Misconception:</strong> Assumes maximizing offline accuracy always maximizes real-world product value.</p>
       </div>
