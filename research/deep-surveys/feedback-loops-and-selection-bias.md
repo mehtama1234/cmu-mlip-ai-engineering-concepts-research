@@ -3,7 +3,6 @@
 - **review_status:** `draft_awaiting_meaning_review`
 - **claims_allowed:** `false`
 - **Primary Source:** `raw-material/sources/cmu-mlip-s2026-home.html` (SHA-256: `4d777127ebe99a696d09eeb3f997eb818d7aa5d35cda7b9a7d15b56ec94b931d`, `selected_sections_read`: `feedback loops`, `Testing and Experimenting in Production`, `M4: Fairness, Security and Feedback Loops`).
-- **Prior Concept Packet:** `analysis/why-ladder/feedback-loops-and-selection-bias.json` (`id: course_concept:mlip-feedback-loops`, `fundamental_limit: feedback_or_delay`).
 - **Verification Lab:** `labs/lab03_feedback_loops_and_selection_bias.py`
 
 ## Why Does Retraining on Live Outcomes Lock In Early Model Mistakes?

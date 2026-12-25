@@ -26,7 +26,7 @@ Production Realities & Limits · Slide 02
 
 ## Four Production Realities and Five Limits Govern Every Live System
 
-Every technical safeguard in `cmu-mlip-ai-engineering-concepts-research` traces back to a concrete physical or data constraint.
+Every technical safeguard in CMU MLIP: AI Engineering in Production traces back to a concrete physical or data constraint.
 
 - **1. Models Never Flag Wrong Input Meaning (`lab01`, `information`):** Shifting units or timezones silently outputs wrong guesses without raising an exception.
 - **2. Frozen Test Sets Cannot See Tomorrow (`lab02`, `lab06`, `sample_support`):** Static test snapshots miss live drift and let common easy cases drown out small user slices.
@@ -150,9 +150,9 @@ Why can a system score `96%` overall while failing almost half the time for one 
 
 <!-- Slide 9 -->
 
-Synthesis Ledger · Slide 09
+What Every Production Check Proves
 
-## Reproducible Verification Ledger Across All 6 Production Mechanisms
+## How Every Production Check Catches Drift, Skew, and Silent Failure
 
 | # | Mechanism | Limit | Verified Lab Result |
 | --- | --- | --- | --- |

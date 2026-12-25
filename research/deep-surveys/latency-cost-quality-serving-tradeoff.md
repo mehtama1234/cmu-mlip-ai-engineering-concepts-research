@@ -3,7 +3,6 @@
 - **review_status:** `draft_awaiting_meaning_review`
 - **claims_allowed:** `false`
 - **Primary Source:** `raw-material/sources/cmu-mlip-s2026-home.html` (SHA-256: `4d777127ebe99a696d09eeb3f997eb818d7aa5d35cda7b9a7d15b56ec94b931d`, `selected_sections_read`: `Serving under load, latency, cost, and production tradeoffs`).
-- **Prior Concept Packet:** `analysis/why-ladder/latency-cost-quality-serving-tradeoff.json` (`id: course_concept:mlip-serving-tradeoffs`, `fundamental_limit: waiting_or_movement`).
 - **Verification Lab:** `labs/lab05_latency_cost_quality_serving_tradeoff.py`
 
 ## Why Do Production Teams Often Ship Smaller Models or Routers Instead of the Top Leaderboard Model?

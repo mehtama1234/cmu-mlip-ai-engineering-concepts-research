@@ -3,7 +3,6 @@
 - **review_status:** `draft_awaiting_meaning_review`
 - **claims_allowed:** `false`
 - **Primary Source:** `raw-material/sources/cmu-mlip-s2026-home.html` (SHA-256: `4d777127ebe99a696d09eeb3f997eb818d7aa5d35cda7b9a7d15b56ec94b931d`, `selected_sections_read`: `Testing, fairness, and responsible AI assurance`).
-- **Prior Concept Packet:** `analysis/why-ladder/sliced-evaluation-and-fairness.json` (`id: course_concept:mlip-sliced-evaluation`, `fundamental_limit: sample_support`).
 - **Verification Lab:** `labs/lab06_sliced_evaluation_and_fairness.py`
 
 ## Why Can a System Score 96% Overall While Failing Almost Half the Time for One User Group?

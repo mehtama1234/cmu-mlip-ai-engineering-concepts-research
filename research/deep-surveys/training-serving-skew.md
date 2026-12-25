@@ -3,7 +3,6 @@
 - **review_status:** `draft_awaiting_meaning_review`
 - **claims_allowed:** `false`
 - **Primary Source:** `raw-material/sources/cmu-mlip-s2026-home.html` (SHA-256: `4d777127ebe99a696d09eeb3f997eb818d7aa5d35cda7b9a7d15b56ec94b931d`, `selected_sections_read`: `Automating and Testing ML Pipelines`, `Deploying a Model`, `Data Quality`).
-- **Prior Concept Packet:** `analysis/why-ladder/training-serving-skew.json` (`id: course_concept:mlip-training-serving-skew`, `fundamental_limit: information`).
 - **Verification Lab:** `labs/lab01_training_serving_skew.py`
 
 ## Why Does a Model Fail Quietly in Production When Its Offline Test Score Was 100%?

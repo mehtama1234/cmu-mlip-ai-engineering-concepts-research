@@ -70,7 +70,7 @@ In `labs/lab06_sliced_evaluation_and_fairness.py` (majority slice `0.98` accurac
 
 **Disproof Test:** If error rates are identical across every user group, device, and edge-case slice, the global average matches every slice.
 
-## Reproducible Verification Ledger Across All 6 Production Mechanisms
+## How Every Production Check Catches Drift, Skew, and Silent Failure
 
 | # | Pillar (Plain Name) | Fundamental Limit | Key Verified Lab Result |
 | --- | --- | --- | --- |

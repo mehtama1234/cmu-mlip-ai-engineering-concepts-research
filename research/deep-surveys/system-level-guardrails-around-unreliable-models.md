@@ -3,7 +3,6 @@
 - **review_status:** `draft_awaiting_meaning_review`
 - **claims_allowed:** `false`
 - **Primary Source:** `raw-material/sources/cmu-mlip-s2026-home.html` (SHA-256: `4d777127ebe99a696d09eeb3f997eb818d7aa5d35cda7b9a7d15b56ec94b931d`, `selected_sections_read`: `Safety`, `responsible AI (including safety, security, fairness, explainability)`, `consider system-level requirements such as safety, security, privacy, fairness, and usability`).
-- **Prior Concept Packet:** `analysis/why-ladder/system-level-guardrails-around-unreliable-models.json` (`id: course_concept:mlip-system-safety-architecture`, `fundamental_limit: boundary_constraint`).
 - **Verification Lab:** `labs/lab04_system_level_guardrails_around_unreliable_models.py`
 
 ## Why Can We Never Rely on Model Accuracy Alone for Product Safety?

@@ -3,7 +3,6 @@
 - **review_status:** `draft_awaiting_meaning_review`
 - **claims_allowed:** `false`
 - **Primary Source:** `raw-material/sources/cmu-mlip-s2026-home.html` (SHA-256: `4d777127ebe99a696d09eeb3f997eb818d7aa5d35cda7b9a7d15b56ec94b931d`, `selected_sections_read`: `How to reliably deploy, monitor, and update models in production?`, `data quality`, `concept drift`, `Monitoring: Prometheus, Grafana`, `M3: Monitoring and CD`).
-- **Prior Concept Packet:** `analysis/why-ladder/concept-and-data-drift-monitoring.json` (`id: course_concept:mlip-drift-monitoring`, `fundamental_limit: sample_support`).
 - **Verification Lab:** `labs/lab02_concept_and_data_drift_monitoring.py`
 
 ## Why Do Models That Pass Every Pre-Launch Test Degrade After Launch?
